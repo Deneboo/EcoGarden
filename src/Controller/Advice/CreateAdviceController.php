@@ -11,16 +11,20 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Serializer\SerializerInterface;
+use Symfony\Contracts\Cache\TagAwareCacheInterface;
 
 final class CreateAdviceController extends AbstractController
 {
     #[IsGranted('ROLE_ADMIN')]
     #[Route('/api/advice', name: 'app_advice_create', methods: ['POST'])]
-    public function __invoke(Request $request, SerializerInterface $serializer, EntityManagerInterface $em): JsonResponse
+    public function __invoke(Request $request, SerializerInterface $serializer, EntityManagerInterface $em, TagAwareCacheInterface $cachePool,): JsonResponse
     {
         $advice = $serializer->deserialize($request->getContent(), Advice::class, 'json');
         $em->persist($advice);
         $em->flush();
+
+        $cachePool->invalidateTags(['advicesCache']);
+
         $jsonAdvice = $serializer->serialize($advice, 'json');
         return new JsonResponse($jsonAdvice, Response::HTTP_CREATED, [], true);
     }
