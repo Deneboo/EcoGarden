@@ -18,7 +18,7 @@ final class DeleteAdviceController extends AbstractController
     {
         $advice = $em->getRepository(Advice::class)->find($id);
         if (!$advice) {
-            return new JsonResponse(['error' => 'Avis non trouvé.'], Response::HTTP_NOT_FOUND);
+            return new JsonResponse(['erreur' => 'Avis non trouvé.'], Response::HTTP_NOT_FOUND);
         };
         $em->remove($advice);
         $em->flush();

@@ -25,7 +25,7 @@ final class GetUserController extends AbstractController
         $user = $userRepository->find($id);
         if (!$user) {
             return $this->json(
-                ['error' => 'L\'utilisateur n\'a pas été trouvé.'],
+                ['erreur' => 'L\'utilisateur n\'a pas été trouvé.'],
                 Response::HTTP_NOT_FOUND
             );
         }

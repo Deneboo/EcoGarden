@@ -16,7 +16,14 @@ class AdviceRepository extends ServiceEntityRepository
         parent::__construct($registry, Advice::class);
     }
 
-   /**
+    public function findAllWithPagination(int $page, int $limit) {
+        $qb = $this->createQueryBuilder('b')
+            ->setFirstResult(($page - 1) * $limit)
+            ->setMaxResults($limit);
+        return $qb->getQuery()->getResult();
+    }
+
+    /**
     * @return Advice[] Returns an array of Advice objects
     */   
     public function findByMonth(string $month): array
