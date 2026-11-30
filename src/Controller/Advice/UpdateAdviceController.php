@@ -27,7 +27,7 @@ final class UpdateAdviceController extends AbstractController
 
         if (empty($advice->getMonths())) {
             return new JsonResponse(
-                ['error' => 'Vous devez renseigner au moins un mois.'],
+                ['erreur' => 'Vous devez renseigner au moins un mois.'],
                 Response::HTTP_BAD_REQUEST
             );
         }
@@ -35,7 +35,7 @@ final class UpdateAdviceController extends AbstractController
         foreach ($advice->getMonths() as $month) {
             if ($month < 1 || $month > 12) {
                 return new JsonResponse(
-                    ['error' => 'Mois invalide. Chaque mois doit être compris entre 1 et 12.'],
+                    ['erreur' => 'Mois invalide. Chaque mois doit être compris entre 1 et 12.'],
                     Response::HTTP_BAD_REQUEST
                 );
             }

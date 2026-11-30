@@ -18,7 +18,7 @@ final class DeleteUserController extends AbstractController
     {
         $user = $em->getRepository(User::class)->find($id);
         if (!$user) {
-            return new JsonResponse(['error' => 'User not found.'], Response::HTTP_NOT_FOUND);
+            return new JsonResponse(['erreur' => 'Utilisateur non trouvé.'], Response::HTTP_NOT_FOUND);
         }
         $em->remove($user);
         $em->flush();
