@@ -12,7 +12,7 @@ use Symfony\Component\Serializer\SerializerInterface;
 final class GetAdviceController extends AbstractController
 {
     #[Route('/api/advice', name: 'app_advice', methods: ['GET'])]
-    public function index(AdviceRepository $adviceRepository, SerializerInterface $serializer): JsonResponse
+    public function getAll(AdviceRepository $adviceRepository, SerializerInterface $serializer): JsonResponse
     {
         $advices = $adviceRepository->findAll();
         $jsonAdvices = $serializer->serialize($advices, 'json');
