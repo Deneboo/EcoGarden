@@ -12,19 +12,30 @@ use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Serializer\SerializerInterface;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
+use Symfony\Contracts\Cache\ItemInterface;
+use Symfony\Contracts\Cache\TagAwareCacheInterface;
 
 final class GetAdviceController extends AbstractController
 {
+
     #[Route('/api/advice', name: 'app_advice', methods: ['GET'])]
     public function getAll(
         AdviceRepository $adviceRepository,
+        TagAwareCacheInterface $cachePool,
         #[MapQueryString(validationFailedStatusCode: Response::HTTP_BAD_REQUEST)]
         Pagination $pagination = new Pagination(),
-    ): JsonResponse {
-        $advices = $adviceRepository->findAllWithPagination(
-            $pagination->page,
-            $pagination->limit
-        );
+    ): JsonResponse 
+    {
+        $idCache = sprintf('getAll-%d-%d', $pagination->page, $pagination->limit);
+
+        $advices = $cachePool->get($idCache, function (ItemInterface $item) use ($adviceRepository, $pagination) {
+            $item->tag('advicesCache');
+
+            return $adviceRepository->findAllWithPagination(
+                $pagination->page,
+                $pagination->limit
+            );
+        });
 
         return $this->json($advices, Response::HTTP_OK);
     }

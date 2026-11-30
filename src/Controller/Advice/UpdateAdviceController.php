@@ -11,12 +11,13 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Serializer\SerializerInterface;
+use Symfony\Contracts\Cache\TagAwareCacheInterface;
 
 final class UpdateAdviceController extends AbstractController
 {
     #[IsGranted('ROLE_ADMIN')]
     #[Route('/api/advice/{id}', name: 'app_advice_update', requirements: ['id' => '\d+'], methods: ['PUT'])]
-    public function __invoke(Request $request, SerializerInterface $serializer, Advice $advice, EntityManagerInterface $em): JsonResponse
+    public function __invoke(Request $request, SerializerInterface $serializer, Advice $advice, EntityManagerInterface $em, TagAwareCacheInterface $cachePool,): JsonResponse
     {
         $serializer->deserialize(
             $request->getContent(),
@@ -42,6 +43,9 @@ final class UpdateAdviceController extends AbstractController
         }
         $em->persist($advice);
         $em->flush();
+
+        $cachePool->invalidateTags(['advicesCache']);
+
         return $this->json($advice, Response::HTTP_OK); 
     } 
 }
