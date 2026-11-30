@@ -1,15 +1,14 @@
 <?php
 
-namespace App\Controller;
+namespace App\Controller\Weather;
 
-use App\DTO\Weather;
 use App\Services\GeocodingLocationService;
 use App\Services\WeatherService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 
-final class WeatherApiController extends AbstractController
+final class GetWeatherController extends AbstractController
 {
     public function __construct(
     private GeocodingLocationService $geocodingLocation,

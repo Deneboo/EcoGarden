@@ -15,7 +15,7 @@ use Symfony\Component\Serializer\SerializerInterface;
 final class UpdateAdviceController extends AbstractController
 {
     #[IsGranted('ROLE_ADMIN')]
-    #[Route('/api/advice/{id}/update', name: 'app_advice_update', requirements: ['id' => '\d+'], methods: ['PUT'])]
+    #[Route('/api/advice/{id}', name: 'app_advice_update', requirements: ['id' => '\d+'], methods: ['PUT'])]
     public function __invoke(Request $request, SerializerInterface $serializer, Advice $advice, EntityManagerInterface $em): JsonResponse
     {
         $serializer->deserialize(

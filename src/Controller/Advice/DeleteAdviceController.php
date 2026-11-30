@@ -13,7 +13,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 final class DeleteAdviceController extends AbstractController
 {
     #[IsGranted('ROLE_ADMIN')]
-    #[Route('/api/advice/{id}/delete', name: 'app_advice_delete', requirements: ['id' => '\d+'], methods: ['DELETE'])]
+    #[Route('/api/advice/{id}', name: 'app_advice_delete', requirements: ['id' => '\d+'], methods: ['DELETE'])]
     public function __invoke(int $id, EntityManagerInterface $em): JsonResponse
     {
         $advice = $em->getRepository(Advice::class)->find($id);

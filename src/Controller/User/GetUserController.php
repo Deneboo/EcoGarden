@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Controller\User;
+
+use App\Repository\UserRepository;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Serializer\SerializerInterface;
+
+final class GetUserController extends AbstractController
+{
+    #[Route('/api/user', name: 'app_user', methods: ['GET'])]
+    public function getAll(UserRepository $userRepository, SerializerInterface $serializer): JsonResponse
+    {
+        $users = $userRepository->findAll();
+        $jsonUsers = $serializer->serialize($users, 'json', ['groups' => 'getUser']);
+        return new JsonResponse($jsonUsers, Response::HTTP_OK, [], true);
+    }
+
+    #[Route('/api/user/{id}', name: 'app_user_detail', methods: ['GET'])]
+    public function getUserById(UserRepository $userRepository, int $id): JsonResponse
+    {
+        $user = $userRepository->find($id);
+        if (!$user) {
+            return $this->json(
+                ['error' => 'L\'utilisateur n\'a pas été trouvé.'],
+                Response::HTTP_NOT_FOUND
+            );
+        }
+        return $this->json($user, Response::HTTP_OK, [], ['groups' => 'getUser']);
+    }
+}
+
+    
