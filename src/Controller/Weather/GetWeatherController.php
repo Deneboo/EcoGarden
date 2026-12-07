@@ -2,6 +2,9 @@
 
 namespace App\Controller\Weather;
 
+use App\Exception\LocationNotFoundException;
+use App\Exception\WeatherProviderException;
+use App\Interface\WeatherProviderInterface;
 use App\Services\GeocodingLocationService;
 use App\Services\WeatherService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -11,37 +14,54 @@ use Symfony\Component\Routing\Attribute\Route;
 final class GetWeatherController extends AbstractController
 {
     public function __construct(
-    private GeocodingLocationService $geocodingLocation,
-    private WeatherService $weatherService
+    private WeatherService $weatherService,
+    private WeatherProviderInterface $weatherProvider
     ) {}
 
     #[Route('/api/weather', name: 'app_weather', methods: ['GET'])]
-    public function index(): ?JsonResponse
+    public function getWeather(): JsonResponse
     {
-        $user = $this->getUser();
-        $postCode = $user->getPostCode();
-
-        if (empty($postCode)) {
-            return null;
-        }
-        $location = $this->geocodingLocation->getGpsLocation($postCode);
-        $weather = $this->weatherService->getWeather($location);
-
-        return $this->json($weather, JsonResponse::HTTP_OK, [], ['groups' => ['getWeather']]);
+        return $this->getWeatherResponse('getWeather');
     }
 
     #[Route('/api/weather/full', name: 'app_weather_full', methods: ['GET'])]
-    public function full(): ?JsonResponse
+    public function getWeatherFull(): JsonResponse
     {
-        $user = $this->getUser();
-        $postCode = $user->getPostCode();
+        return $this->getWeatherResponse('getWeatherFull');
+    }
 
-        if (empty($postCode)) {
-            return null;
+    private function getWeatherResponse(string $group): JsonResponse
+    {
+        try {
+            $user = $this->getUser();
+            $postCode = $user->getPostCode();
+
+            if (empty($postCode)) {
+                return $this->json([
+                    'message' => 'Aucun code postal renseigné.'
+                ], JsonResponse::HTTP_BAD_REQUEST);
+            }
+
+            $weather = $this->weatherService->getWeather($postCode);
+
+            return $this->json(
+                $weather,
+                JsonResponse::HTTP_OK,
+                [],
+                ['groups' => [$group]]
+            );
+
+        } catch (LocationNotFoundException $e) {
+            return $this->json(
+                ['message' => $e->getMessage()],
+                JsonResponse::HTTP_NOT_FOUND
+            );
+
+        } catch (WeatherProviderException $e) {
+            return $this->json(
+                ['message' => $e->getMessage()],
+                JsonResponse::HTTP_BAD_GATEWAY
+            );
         }
-        $location = $this->geocodingLocation->getGpsLocation($postCode);
-        $weather = $this->weatherService->getWeather($location);
-
-        return $this->json($weather, JsonResponse::HTTP_OK, [], ['groups' => ['getWeatherFull']]);
     }
 }

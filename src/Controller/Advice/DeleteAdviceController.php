@@ -13,7 +13,7 @@ use Symfony\Contracts\Cache\TagAwareCacheInterface;
 
 final class DeleteAdviceController extends AbstractController
 {
-    #[IsGranted('ROLE_ADMIN')]
+    #[IsGranted('ROLE_ADMIN', message: 'Accès réservé aux administrateurs.')]
     #[Route('/api/advice/{id}', name: 'app_advice_delete', requirements: ['id' => '\d+'], methods: ['DELETE'])]
     public function __invoke(int $id, EntityManagerInterface $em, TagAwareCacheInterface $cachePool,): JsonResponse
     {
