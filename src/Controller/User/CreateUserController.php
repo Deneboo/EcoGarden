@@ -16,7 +16,7 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 final class CreateUserController extends AbstractController
 {
-    #[Route('/api/user', name: 'app_user_create', methods: ['POST'])]
+    #[Route('/api/user/create', name: 'app_user_create', methods: ['POST'])]
     public function __invoke(Request $request, SerializerInterface $serializer, EntityManagerInterface $em, UserPasswordHasherInterface $passwordHasher, UrlGeneratorInterface $urlGenerator, ValidatorInterface $validator): JsonResponse
     {
        $user = $serializer->deserialize($request->getContent(), User::class, 'json');
@@ -34,8 +34,6 @@ final class CreateUserController extends AbstractController
             $user->getPassword()
         );
 
-        $validatedPostCode = $user->getPostCode();
-        $user->setPostCode($validatedPostCode);
         $user->setPassword($hashedPassword);
 
         $errors = $validator->validate($user);

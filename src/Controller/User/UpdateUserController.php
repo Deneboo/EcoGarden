@@ -15,7 +15,7 @@ use Symfony\Component\Serializer\SerializerInterface;
 
 final class UpdateUserController extends AbstractController
 {
-    #[IsGranted('ROLE_ADMIN')]
+    #[IsGranted('ROLE_ADMIN', message: 'Accès réservé aux administrateurs.')]
     #[Route('/api/user/{id}', name: 'app_user_update', requirements: ['id' => '\d+'], methods: ['PUT'])]
     public function __invoke(Request $request, SerializerInterface $serializer, User $user, EntityManagerInterface $em, UserPasswordHasherInterface $passwordHasher): JsonResponse
     {

@@ -15,7 +15,7 @@ use Symfony\Contracts\Cache\TagAwareCacheInterface;
 
 final class CreateAdviceController extends AbstractController
 {
-    #[IsGranted('ROLE_ADMIN')]
+    #[IsGranted('ROLE_ADMIN', message: 'Accès réservé aux administrateurs.')]
     #[Route('/api/advice', name: 'app_advice_create', methods: ['POST'])]
     public function __invoke(Request $request, SerializerInterface $serializer, EntityManagerInterface $em, TagAwareCacheInterface $cachePool,): JsonResponse
     {
