@@ -2,20 +2,23 @@
 
 namespace App\Controller\Weather;
 
+use App\Entity\User;
 use App\Exception\LocationNotFoundException;
 use App\Exception\WeatherProviderException;
-use App\Interface\WeatherProviderInterface;
-use App\Services\GeocodingLocationService;
 use App\Services\WeatherService;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Cache\ItemInterface;
+use Symfony\Contracts\Cache\TagAwareCacheInterface;
 
 final class GetWeatherController extends AbstractController
 {
     public function __construct(
     private WeatherService $weatherService,
-    private WeatherProviderInterface $weatherProvider
+    private readonly TagAwareCacheInterface $cachePool,
+    private readonly LoggerInterface $logger
     ) {}
 
     #[Route('/api/weather', name: 'app_weather', methods: ['GET'])]
@@ -34,6 +37,10 @@ final class GetWeatherController extends AbstractController
     {
         try {
             $user = $this->getUser();
+
+            if (!$user instanceof User) {
+                throw $this->createAccessDeniedException();
+            }
             $postCode = $user->getPostCode();
 
             if (empty($postCode)) {
@@ -42,14 +49,22 @@ final class GetWeatherController extends AbstractController
                 ], JsonResponse::HTTP_BAD_REQUEST);
             }
 
-            $weather = $this->weatherService->getWeather($postCode);
+            // Start measuring the duration of the weather retrieval process
+            $start = microtime(true);
 
-            return $this->json(
-                $weather,
-                JsonResponse::HTTP_OK,
-                [],
-                ['groups' => [$group]]
-            );
+            $weather = $this->cachePool->get('weather_' . $postCode, function (ItemInterface $item) use ($postCode) {
+                $item->expiresAfter(900); // 15 minutes
+                return $this->weatherService->getWeather($postCode);
+            });
+
+            // Log the duration of the weather retrieval process,in var/dev.log
+            $duration = round((microtime(true) - $start), 2);
+            $this->logger->info('RESPONSE DURATION', [
+                'postcode' => $postCode,
+                'duration' => $duration . ' seconds',
+            ]);
+
+            return $this->json($weather, JsonResponse::HTTP_OK, [], ['groups' => [$group]]);
 
         } catch (LocationNotFoundException $e) {
             return $this->json(
