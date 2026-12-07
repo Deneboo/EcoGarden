@@ -9,34 +9,41 @@ use App\Services\WeatherService;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Contracts\Cache\ItemInterface;
-use Symfony\Contracts\Cache\TagAwareCacheInterface;
 
 final class GetWeatherController extends AbstractController
 {
     public function __construct(
     private WeatherService $weatherService,
-    private readonly TagAwareCacheInterface $cachePool,
     private readonly LoggerInterface $logger
     ) {}
 
     #[Route('/api/weather', name: 'app_weather', methods: ['GET'])]
-    public function getWeather(): JsonResponse
+    public function getWeather(Request $request): JsonResponse
     {
-        return $this->getWeatherResponse('getWeather');
+        return $this->getWeatherResponse($request, 'getWeather');
     }
 
     #[Route('/api/weather/full', name: 'app_weather_full', methods: ['GET'])]
-    public function getWeatherFull(): JsonResponse
+    public function getWeatherFull(Request $request): JsonResponse
     {
-        return $this->getWeatherResponse('getWeatherFull');
+        return $this->getWeatherResponse($request, 'getWeatherFull');
     }
 
-    private function getWeatherResponse(string $group): JsonResponse
+    /**
+     * Retrieves the weather information for the authenticated user based on their postcode and using optional cache control directives.
+     *
+     * @param Request $request The HTTP request object.
+     * @param string $group The serialization group to use for the response.
+     *
+     * @return JsonResponse The JSON response containing the weather information or an error message.
+     */
+    private function getWeatherResponse(Request $request, string $group): JsonResponse
     {
         try {
             $user = $this->getUser();
+            $forceRefresh = $request->headers->getCacheControlDirective('no-cache') === true;
 
             if (!$user instanceof User) {
                 throw $this->createAccessDeniedException();
@@ -52,13 +59,11 @@ final class GetWeatherController extends AbstractController
             // Start measuring the duration of the weather retrieval process
             $start = microtime(true);
 
-            $weather = $this->cachePool->get('weather_' . $postCode, function (ItemInterface $item) use ($postCode) {
-                $item->expiresAfter(900); // 15 minutes
-                return $this->weatherService->getWeather($postCode);
-            });
+            $weather = $this->weatherService->getWeather($postCode, $forceRefresh);
 
             // Log the duration of the weather retrieval process,in var/dev.log
             $duration = round((microtime(true) - $start), 2);
+
             $this->logger->info('RESPONSE DURATION', [
                 'postcode' => $postCode,
                 'duration' => $duration . ' seconds',
