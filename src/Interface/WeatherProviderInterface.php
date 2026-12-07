@@ -7,5 +7,5 @@ use App\DTO\Weather;
 
 interface WeatherProviderInterface
 {
-    public function getWeather(Location $location, ): Weather;
+    public function getWeather(Location $location): Weather;
 }
