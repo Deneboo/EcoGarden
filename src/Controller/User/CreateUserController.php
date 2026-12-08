@@ -2,6 +2,7 @@
 
 namespace App\Controller\User;
 
+use App\DTO\PasswordInput;
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -12,14 +13,30 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Serializer\SerializerInterface;
+use Symfony\Component\Validator\ConstraintViolationList;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 final class CreateUserController extends AbstractController
 {
     #[Route('/api/user/create', name: 'app_user_create', methods: ['POST'])]
-    public function __invoke(Request $request, SerializerInterface $serializer, EntityManagerInterface $em, UserPasswordHasherInterface $passwordHasher, UrlGeneratorInterface $urlGenerator, ValidatorInterface $validator): JsonResponse
+    public function __invoke(
+        Request $request, 
+        SerializerInterface $serializer, EntityManagerInterface $em, 
+        UserPasswordHasherInterface $passwordHasher, 
+        UrlGeneratorInterface $urlGenerator, 
+        ValidatorInterface $validator
+    ): JsonResponse
     {
-       $user = $serializer->deserialize($request->getContent(), User::class, 'json');
+       $user = $serializer->deserialize(
+            $request->getContent(), 
+            User::class, 'json'
+        );
+
+       $passwordInput = $serializer->deserialize(
+            $request->getContent(),
+            PasswordInput::class,
+            'json'
+        );
        $existingUser = $em->getRepository(User::class)
             ->findOneBy(['username' => $user->getUsername()]);
 
@@ -29,14 +46,17 @@ final class CreateUserController extends AbstractController
                 Response::HTTP_CONFLICT
             );
         }
-        $hashedPassword = $passwordHasher->hashPassword(
-            $user,
-            $user->getPassword()
-        );
 
-        $user->setPassword($hashedPassword);
+        $userErrors = $validator->validate($user, null, ['create']);
+        $passwordErrors = $validator->validate($passwordInput, null, ['create']);
 
-        $errors = $validator->validate($user);
+        $errors = new ConstraintViolationList();
+
+        foreach ([$userErrors, $passwordErrors] as $errorList) {
+            foreach ($errorList as $error) {
+                $errors->add($error);
+            }
+        }
 
         if (count($errors) > 0) {
             $errorMessages = [];
@@ -53,6 +73,10 @@ final class CreateUserController extends AbstractController
                 Response::HTTP_BAD_REQUEST
             );
         }
+
+        $user->setPassword(
+            $passwordHasher->hashPassword($user, $passwordInput->password)
+        );
         $em->persist($user);
         $em->flush();
         $jsonUser = $serializer->serialize($user, 'json', ['groups' => 'getUser']);
