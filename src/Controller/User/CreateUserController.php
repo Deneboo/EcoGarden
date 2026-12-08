@@ -4,6 +4,7 @@ namespace App\Controller\User;
 
 use App\DTO\PasswordInput;
 use App\Entity\User;
+use App\Services\ValidationErrorService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -24,7 +25,8 @@ final class CreateUserController extends AbstractController
         SerializerInterface $serializer, EntityManagerInterface $em, 
         UserPasswordHasherInterface $passwordHasher, 
         UrlGeneratorInterface $urlGenerator, 
-        ValidatorInterface $validator
+        ValidatorInterface $validator,
+        ValidationErrorService $validationErrorService
     ): JsonResponse
     {
        $user = $serializer->deserialize(
@@ -59,19 +61,14 @@ final class CreateUserController extends AbstractController
         }
 
         if (count($errors) > 0) {
-            $errorMessages = [];
-
-            foreach ($errors as $error) {
-                $errorMessages[] = [
-                    'field' => $error->getPropertyPath(),
-                    'message' => $error->getMessage(),
-                ];
-            }
-
             return $this->json(
-                ['errors' => $errorMessages],
+                ['errors' => $validationErrorService->getErrors($errors)],
                 Response::HTTP_BAD_REQUEST
             );
+        }
+
+        if ($user->getRoles() === null) {
+            $user->setRoles(['ROLE_USER']);
         }
 
         $user->setPassword(
