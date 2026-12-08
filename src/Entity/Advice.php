@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\AdviceRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: AdviceRepository::class)]
 class Advice
@@ -15,9 +16,17 @@ class Advice
     private ?int $id = null;
 
     #[ORM\Column(type: Types::TEXT)]
+    #[Assert\NotBlank(
+        message: 'La description est obligatoire',
+        groups: ['create']
+    )]
     private ?string $description = null;
 
     #[ORM\Column(length: 2)]
+    #[Assert\NotBlank(
+        message: 'Le mois est obligatoire',
+        groups: ['create']
+    )]
     private array $months = [];
 
     public function getId(): ?int
