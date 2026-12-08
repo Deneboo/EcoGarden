@@ -44,6 +44,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(length: 5)]
     #[Groups(['getUser'])]
+     #[Assert\NotBlank(
+        message: 'Le code postal est obligatoire',
+        groups: ['create']
+    )]
     #[PostCode(groups: ['create', 'update'])]
     private ?string $postCode = null;
 
