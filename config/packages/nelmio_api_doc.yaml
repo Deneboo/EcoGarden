@@ -25,7 +25,95 @@ nelmio_api_doc:
                                 application/json:
                                     schema:
                                         $ref: '#/components/schemas/Token'
+                        '401':
+                            description: Identifiants invalides.
+            /api/user:
+                get:
+                    summary: Récupération de tous les utilisateurs
+                    responses:
+                        '200':
+                            description: Liste des utilisateurs
+            /api/user/create:
+                post:
+                    summary: Création d’un utilisateur
+                    requestBody:
+                        required: true
+                        content:
+                            application/json:
+                                schema:
+                                    type: object
+                                    properties:
+                                        username:
+                                            type: string
+                                            example: Colin
+                                        password:
+                                            type: string
+                                            example: password
+                                        postcode:
+                                            type: string
+                                            example: 75000
+                                        roles:
+                                            type: array
+                                            items:
+                                                type: string
+                                            example: ["1", "2", "3"]
+                    responses:
+                        '201':
+                            description: Utilisateur créé
+                        '400':
+                            description: Données invalides
+                        '401':
+                            description: Non autorisé
+                        '403':
+                            description: Accès réservé aux administrateurs.
+            /api/user/{id}:
+                put:
+                    summary: Modification d’un utilisateur
+                    requestBody:
+                        required: true
+                        content:
+                            application/json:
+                                schema:
+                                    type: object
+                                    properties:
+                                        username:
+                                            type: string
+                                            example: Conseil pour le jardinage
+                                        password:
+                                            type: string
+                                            example: password
+                                        poscode:
+                                            type: string
+                                            example: 75000
+                                        roles:
+                                            type: array
+                                            items:
+                                                type: string
+                                            example: ["1", "2", "3"]
+                    responses:
+                        '200':
+                            description: Utilisateur modifié
+                        '400':
+                            description: Données invalides.
+                        '401': 
+                            description: Authentification requise (jeton manquant, invalide ou expiré).
+                        '403':
+                            description: Accès réservé aux administrateurs.
+                        '404':
+                            description: Utilisateur non trouvé
+                delete:
+                    summary: Suppression d’un Utilisateur
+                    responses:
+                        '204':
+                            description: Utilisateur supprimé
+                        '404':
+                            description: Utilisateur non trouvé
             /api/advice:
+                get:
+                    summary: Récupération de tous les conseils
+                    responses:
+                        '200':
+                            description: Liste des conseils
                 post:
                     summary: Création d’un conseil
                     requestBody:
@@ -50,6 +138,8 @@ nelmio_api_doc:
                             description: Données invalides
                         '401':
                             description: Non autorisé
+                        '403':
+                            description: Accès réservé aux administrateurs.
             /api/advice/{id}:
                 put:
                     summary: Modification d’un conseil
@@ -60,15 +150,25 @@ nelmio_api_doc:
                                 schema:
                                     type: object
                                     properties:
+                                        description:
+                                            type: string
+                                            example: Conseil pour le jardinage
                                         months:
                                             type: array
                                             items:
                                                 type: string
+                                            example: ["1", "2", "3"]
                     responses:
                         '200':
                             description: Conseil modifié
                         '400':
-                            description: Données invalides
+                            description: Données invalides.
+                        '401': 
+                            description: Authentification requise (jeton manquant, invalide ou expiré).
+                        '403':
+                            description: Accès réservé aux administrateurs.
+                        '404':
+                            description: Conseil non trouvé
                 delete:
                     summary: Suppression d’un conseil
                     responses:

@@ -5,7 +5,7 @@ namespace App\EventSubscriber;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
-use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 class ExceptionSubscriber implements EventSubscriberInterface
 {
@@ -13,21 +13,37 @@ class ExceptionSubscriber implements EventSubscriberInterface
     {
         $exception = $event->getThrowable();
 
-        if ($exception instanceof HttpException) {
+        if ($exception instanceof HttpExceptionInterface) {
+
+            $status = $exception->getStatusCode();
+
+            $message = match ($status) {
+                400 => 'Requête invalide.',
+                401 => 'Authentification requise.',
+                403 => 'Accès interdit.',
+                404 => 'Ressource non trouvée.',
+                405 => 'Méthode HTTP non autorisée.',
+                409 => 'Conflit avec une ressource existante.',
+                422 => 'Les données envoyées sont invalides.',
+                500 => 'Une erreur interne est survenue.',
+                default => 'Une erreur est survenue.'
+            };
+
             $data = [
-                'status' => $exception->getStatusCode(),
-                'message' => $exception->getMessage()
+                'status' => $status,
+                'message' => $message
             ];
 
             $event->setResponse(new JsonResponse($data));
-      } else {
-            $data = [
-                'status' => 500, // Le status n'existe pas car ce n'est pas une exception HTTP, donc on met 500 par défaut.
-                'message' => $exception->getMessage()
-            ];
 
-            $event->setResponse(new JsonResponse($data));
-      }
+        } else {
+            $status = 500;
+
+            $event->setResponse(new JsonResponse([
+                'status' => $status,
+                'message' => 'Une erreur interne est survenue.',
+            ], $status));
+        }
     }
 
     public static function getSubscribedEvents(): array
