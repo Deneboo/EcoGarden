@@ -1,8 +1,8 @@
 nelmio_api_doc:
     documentation:
         info:
-            title: My App
-            description: This is an awesome app!
+            title: Ecogarden API
+            description: Documentation de l'API Ecogarden
             version: 1.0.0
         paths:
             /api/auth:
@@ -25,6 +25,57 @@ nelmio_api_doc:
                                 application/json:
                                     schema:
                                         $ref: '#/components/schemas/Token'
+            /api/advice:
+                post:
+                    summary: Création d’un conseil
+                    requestBody:
+                        required: true
+                        content:
+                            application/json:
+                                schema:
+                                    type: object
+                                    properties:
+                                        description:
+                                            type: string
+                                            example: Conseil pour le jardinage
+                                        months:
+                                            type: array
+                                            items:
+                                                type: string
+                                            example: ["1", "2", "3"]
+                    responses:
+                        '201':
+                            description: Conseil créé
+                        '400':
+                            description: Données invalides
+                        '401':
+                            description: Non autorisé
+            /api/advice/{id}:
+                put:
+                    summary: Modification d’un conseil
+                    requestBody:
+                        required: true
+                        content:
+                            application/json:
+                                schema:
+                                    type: object
+                                    properties:
+                                        months:
+                                            type: array
+                                            items:
+                                                type: string
+                    responses:
+                        '200':
+                            description: Conseil modifié
+                        '400':
+                            description: Données invalides
+                delete:
+                    summary: Suppression d’un conseil
+                    responses:
+                        '204':
+                            description: Conseil supprimé
+                        '404':
+                            description: Conseil non trouvé
         components:
             schemas:
                 Token:

@@ -8,6 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: '`user`')]
@@ -21,6 +22,10 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?int $id = null;
 
     #[ORM\Column(length: 180)]
+    #[Assert\NotBlank(
+        message: 'Le pseudo de l\'utilisateur est obligatoire',
+        groups: ['create']
+    )]
     #[Groups(['getUser'])]
     private ?string $username = null;
 
@@ -39,7 +44,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(length: 5)]
     #[Groups(['getUser'])]
-    #[PostCode]
+     #[Assert\NotBlank(
+        message: 'Le code postal est obligatoire',
+        groups: ['create']
+    )]
+    #[PostCode(groups: ['create', 'update'])]
     private ?string $postCode = null;
 
     public function getId(): ?int
