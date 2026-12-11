@@ -120,6 +120,21 @@ nelmio_api_doc:
                             description: Utilisateur supprimé.
                         '404':
                             description: Utilisateur non trouvé.
+            /api/advice/month/{month}:
+                get:
+                    summary: Récupération des conseils par mois.
+                    parameters:
+                        - name: month
+                          in: path
+                          required: true
+                          schema:
+                              type: string
+                              example: 1 ou 'current' pour le mois en cours.
+                    responses:
+                        '200':
+                            description: Liste des conseils pour le mois spécifié.
+                        '400':
+                            description: Mois invalide.
             /api/advice:
                 get:
                     summary: Récupération de tous les conseils avec pagination.
@@ -188,27 +203,6 @@ nelmio_api_doc:
                             description: Conseil supprimé.
                         '404':
                             description: Conseil non trouvé.
-            /api/advice/month/{month}:
-                get:
-                    summary: Récupération des conseils par mois.
-                    parameters:
-                        - name: month
-                          in: path
-                          required: true
-                          schema:
-                              type: string
-                              example: 1
-                    responses:
-                        '200':
-                            description: Liste des conseils pour le mois spécifié.
-                        '400':
-                            description: Mois invalide.
-            /api/advice/current-month:
-                get:
-                    summary: Récupération des conseils pour le mois en cours
-                    responses:
-                        '200':
-                            description: Liste des conseils pour le mois en cours.
         components:
             schemas:
                 Token:

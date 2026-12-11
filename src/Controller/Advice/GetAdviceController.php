@@ -9,7 +9,6 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Serializer\SerializerInterface;
 use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\Cache\TagAwareCacheInterface;
 
@@ -41,24 +40,18 @@ final class GetAdviceController extends AbstractController
     #[Route('/api/advice/month/{month}', methods: ['GET'])]
     public function getByMonth(string $month,AdviceRepository $repository): JsonResponse 
     {
-        if (strlen($month) > 2 || !ctype_digit($month)) {
-                  return new JsonResponse(['erreur' => 'Mauvais format pour le mois. le mois doit être un nombre à deux chiffres entre 1 et 12.'], Response::HTTP_BAD_REQUEST);
-              } else if ((int)$month < 1 || (int)$month > 12) {
-                  return new JsonResponse(['erreur' => 'Mois invalide. le mois doit être un nombre entre 01 et 12.'], Response::HTTP_BAD_REQUEST);
-              }
+        if ($month != 'current') {
+            if (strlen($month) > 2 || !ctype_digit($month)) {
+                return new JsonResponse(['erreur' => 'Mauvais format pour le mois. le mois doit être un nombre à deux chiffres entre 1 et 12.'], Response::HTTP_BAD_REQUEST);
+            } else if ((int)$month < 1 || (int)$month > 12) {
+                return new JsonResponse(['erreur' => 'Mois invalide. le mois doit être un nombre entre 01 et 12.'], Response::HTTP_BAD_REQUEST);
+            }
+        } else {
+            $month = date('m');
+        }
+
         $advices = $repository->findByMonth($month);
 
         return $this->json($advices);
     }
-
-    #[Route('/api/advice/current-month', name: 'app_advice_current_month', methods: ['GET'])]
-    public function getAdviceForCurrentMonth(AdviceRepository $adviceRepository, SerializerInterface $serializer): JsonResponse
-    {   
-        $currentMonth = date('m');
-        $adviceList = $adviceRepository->findByMonth($currentMonth);
-        $jsonAdviceList = $serializer->serialize($adviceList, 'json');
-      
-        return new JsonResponse($jsonAdviceList, Response::HTTP_OK, [], true
-        );
-    } 
 }
