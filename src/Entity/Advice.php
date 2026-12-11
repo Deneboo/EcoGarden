@@ -17,14 +17,17 @@ class Advice
 
     #[ORM\Column(type: Types::TEXT)]
     #[Assert\NotBlank(
-        message: 'La description est obligatoire',
         groups: ['create']
+    )]
+    #[Assert\Length(
+        min: 2,
+        max: 1000,
+        groups: ['create', 'update']
     )]
     private ?string $description = null;
 
     #[ORM\Column(length: 2)]
     #[Assert\NotBlank(
-        message: 'Le mois est obligatoire',
         groups: ['create']
     )]
     private array $months = [];

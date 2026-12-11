@@ -1,2 +1,1 @@
 This value should be of type {{ type }}.: 'La valeur doit être un nombre entier.'
-Access Denied. The user doesn't have ROLE_ADMIN: 'Accès refusé. L''utilisateur n''a pas le rôle {{ role }}.'

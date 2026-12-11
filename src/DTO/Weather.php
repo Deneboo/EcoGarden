@@ -23,7 +23,7 @@ class Weather
         private readonly ?float $tempMax = null,
         #[Groups(['getWeatherFull'])]
         private readonly ?float $windSpeed = null,
-        #[Groups(['getWeatherFull'])]
+        #[Groups(['getWeather','getWeatherFull'])]
         private readonly ?string $city = null,
         private readonly ?string $icon = null
     ) {}

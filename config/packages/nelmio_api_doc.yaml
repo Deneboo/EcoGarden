@@ -1,0 +1,259 @@
+nelmio_api_doc:
+    documentation:
+        info:
+            title: Ecogarden API
+            description: Documentation de l'API Ecogarden
+            version: 1.0.0
+        paths:
+            /api/auth:
+                post:
+                    security: []
+                    operationId: postCredentialsItem
+                    tags:
+                        - Token
+                    summary: Permet d'obtenir le token JWT pour se logger.
+                    requestBody:
+                        description: Crée un nouveau token JWT
+                        content:
+                            application/json:
+                                schema:
+                                    $ref: '#/components/schemas/Credentials'
+                    responses:
+                        '200':
+                            description: Récupère le token JWT
+                            content:
+                                application/json:
+                                    schema:
+                                        $ref: '#/components/schemas/Token'
+                        '401':
+                            description: Identifiants invalides.
+            /api/user:
+                get:
+                    summary: Récupération de tous les utilisateurs
+                    responses:
+                        '200':
+                            description: Liste des utilisateurs
+            /api/user/create:
+                post:
+                    summary: Création d’un utilisateur
+                    requestBody:
+                        required: true
+                        content:
+                            application/json:
+                                schema:
+                                    type: object
+                                    properties:
+                                        username:
+                                            type: string
+                                            example: Colin
+                                        password:
+                                            type: string
+                                            example: password
+                                        postcode:
+                                            type: string
+                                            example: 75000
+                                        roles:
+                                            type: array
+                                            items:
+                                                type: string
+                                            example: ["1", "2", "3"]
+                    responses:
+                        '201':
+                            description: Utilisateur créé
+                        '400':
+                            description: Données invalides
+            /api/user/{id}:
+                get:
+                    summary: Récupération d’un utilisateur par son ID
+                    parameters:
+                        - name: id
+                          in: path
+                          required: true
+                          schema:
+                              type: integer
+                              example: 1
+                    responses:
+                        '200':
+                            description: Détails de l’utilisateur.
+                        '400':
+                            description: Requête invalide.
+                        '404':
+                            description: Utilisateur non trouvé.
+                put:
+                    summary: Modification d’un utilisateur
+                    requestBody:
+                        required: true
+                        content:
+                            application/json:
+                                schema:
+                                    type: object
+                                    properties:
+                                        username:
+                                            type: string
+                                            example: Colin
+                                        password:
+                                            type: string
+                                            example: password
+                                        poscode:
+                                            type: string
+                                            example: 75000
+                                        roles:
+                                            type: array
+                                            items:
+                                                type: string
+                                            example: ["1", "2", "3"]
+                    responses:
+                        '200':
+                            description: Utilisateur modifié
+                        '400':
+                            description: Requête invalide.
+                        '401': 
+                            $ref: '#/components/responses/Unauthorized'
+                        '403':
+                            $ref: '#/components/responses/Forbidden'
+                        '404':
+                            description: Utilisateur non trouvé.
+                delete:
+                    summary: Suppression d’un Utilisateur
+                    responses:
+                        '204':
+                            description: Utilisateur supprimé.
+                        '404':
+                            description: Utilisateur non trouvé.
+            /api/advice:
+                get:
+                    summary: Récupération de tous les conseils avec pagination.
+                    responses:
+                        '200':
+                            description: Liste des conseils
+                post:
+                    summary: Création d’un conseil
+                    requestBody:
+                        required: true
+                        content:
+                            application/json:
+                                schema:
+                                    type: object
+                                    properties:
+                                        description:
+                                            type: string
+                                            example: Conseil pour le jardinage
+                                        months:
+                                            type: array
+                                            items:
+                                                type: string
+                                            example: ["1", "2", "3"]
+                    responses:
+                        '201':
+                            description: Conseil créé.
+                        '400':
+                            description: Requête invalide.
+                        '401':
+                           description: Authentification requise (jeton manquant, invalide ou expiré).
+                        '403':
+                            $ref: '#/components/responses/Forbidden'
+            /api/advice/{id}:
+                put:
+                    summary: Modification d’un conseil
+                    requestBody:
+                        required: true
+                        content:
+                            application/json:
+                                schema:
+                                    type: object
+                                    properties:
+                                        description:
+                                            type: string
+                                            example: Conseil pour le jardinage
+                                        months:
+                                            type: array
+                                            items:
+                                                type: string
+                                            example: ["1", "2", "3"]
+                    responses:
+                        '200':
+                            description: Conseil modifié
+                        '400':
+                            description: Requête invalide.
+                        '401': 
+                            $ref: '#/components/responses/Unauthorized'
+                        '403':
+                            $ref: '#/components/responses/Forbidden'
+                        '404':
+                            description: Conseil non trouvé
+                delete:
+                    summary: Suppression d’un conseil.
+                    responses:
+                        '204':
+                            description: Conseil supprimé.
+                        '404':
+                            description: Conseil non trouvé.
+            /api/advice/month/{month}:
+                get:
+                    summary: Récupération des conseils par mois.
+                    parameters:
+                        - name: month
+                          in: path
+                          required: true
+                          schema:
+                              type: string
+                              example: 1
+                    responses:
+                        '200':
+                            description: Liste des conseils pour le mois spécifié.
+                        '400':
+                            description: Mois invalide.
+            /api/advice/current-month:
+                get:
+                    summary: Récupération des conseils pour le mois en cours
+                    responses:
+                        '200':
+                            description: Liste des conseils pour le mois en cours.
+        components:
+            schemas:
+                Token:
+                    type: object
+                    properties:
+                        token:
+                            type: string
+                            readOnly: true
+                Credentials:
+                    type: object
+                    properties:
+                        username:
+                            type: string
+                            default: admin
+                        password:
+                            type: string
+                            default: password
+            responses:
+                Unauthorized:
+                    description: Authentification requise (jeton manquant, invalide ou expiré).
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    status:
+                                        type: integer
+                                        example: 401
+                                    code:
+                                        type: string
+                                        example: TOKEN_NOT_FOUND
+                                    message:
+                                        type: string
+                                        example: Authentification requise, jeton d\'authentificationmanquant.
+                Forbidden:
+                    description: Accès interdit, vous n\'avez pas les droits pour accéder à cette ressource.'
+            securitySchemes:
+                bearerAuth:
+                    type: http
+                    scheme: bearer
+                    bearerFormat: JWT
+        security:
+            - bearerAuth: []
+    areas: # to filter documented areas
+        path_patterns:
+            - ^/api(?!/doc$) # Accepts routes under /api except /api/doc
+
+            # config\routes\nelmio_api_doc.yaml
