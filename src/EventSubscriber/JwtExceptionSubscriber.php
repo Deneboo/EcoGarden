@@ -21,24 +21,33 @@ class JwtExceptionSubscriber implements EventSubscriberInterface
         ];
     }
 
+    private function getErrorMessage(string $event): string
+    {
+        return 'Authentification requise, jeton d\'authentification' . match ($event) {
+            Events::JWT_EXPIRED => ' expiré.',
+            Events::JWT_INVALID => ' invalide.',
+            Events::JWT_NOT_FOUND => ' manquant.',
+        };
+    }
+
     public function onJwtExpired(JWTExpiredEvent $event): void
     {
         $event->setResponse(
-            $this->createUnauthorizedResponse('Le jeton d\'authentification a expiré.', 'TOKEN_EXPIRED')
+            $this->createUnauthorizedResponse($this->getErrorMessage(Events::JWT_EXPIRED), 'TOKEN_EXPIRED')
         );
     }
 
     public function onJwtInvalid(JWTInvalidEvent $event): void
     {
         $event->setResponse(
-            $this->createUnauthorizedResponse('Le jeton d\'authentification est invalide.', 'TOKEN_INVALID')
+            $this->createUnauthorizedResponse($this->getErrorMessage(Events::JWT_INVALID), 'TOKEN_INVALID')
         );
     }
 
     public function onJwtNotFound(JWTNotFoundEvent $event): void
     {
         $event->setResponse(
-            $this->createUnauthorizedResponse('Authentification requise.', 'TOKEN_NOT_FOUND')
+            $this->createUnauthorizedResponse($this->getErrorMessage(Events::JWT_NOT_FOUND), 'TOKEN_NOT_FOUND')
         );
     }
 

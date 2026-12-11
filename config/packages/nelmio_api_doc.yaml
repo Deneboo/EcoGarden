@@ -62,11 +62,23 @@ nelmio_api_doc:
                             description: Utilisateur créé
                         '400':
                             description: Données invalides
-                        '401':
-                            description: Non autorisé
-                        '403':
-                            description: Accès réservé aux administrateurs.
             /api/user/{id}:
+                get:
+                    summary: Récupération d’un utilisateur par son ID
+                    parameters:
+                        - name: id
+                          in: path
+                          required: true
+                          schema:
+                              type: integer
+                              example: 1
+                    responses:
+                        '200':
+                            description: Détails de l’utilisateur.
+                        '400':
+                            description: Requête invalide.
+                        '404':
+                            description: Utilisateur non trouvé.
                 put:
                     summary: Modification d’un utilisateur
                     requestBody:
@@ -78,7 +90,7 @@ nelmio_api_doc:
                                     properties:
                                         username:
                                             type: string
-                                            example: Conseil pour le jardinage
+                                            example: Colin
                                         password:
                                             type: string
                                             example: password
@@ -94,23 +106,23 @@ nelmio_api_doc:
                         '200':
                             description: Utilisateur modifié
                         '400':
-                            description: Données invalides.
+                            description: Requête invalide.
                         '401': 
-                            description: Authentification requise (jeton manquant, invalide ou expiré).
+                            $ref: '#/components/responses/Unauthorized'
                         '403':
-                            description: Accès réservé aux administrateurs.
+                            $ref: '#/components/responses/Forbidden'
                         '404':
-                            description: Utilisateur non trouvé
+                            description: Utilisateur non trouvé.
                 delete:
                     summary: Suppression d’un Utilisateur
                     responses:
                         '204':
-                            description: Utilisateur supprimé
+                            description: Utilisateur supprimé.
                         '404':
-                            description: Utilisateur non trouvé
+                            description: Utilisateur non trouvé.
             /api/advice:
                 get:
-                    summary: Récupération de tous les conseils
+                    summary: Récupération de tous les conseils avec pagination.
                     responses:
                         '200':
                             description: Liste des conseils
@@ -133,13 +145,13 @@ nelmio_api_doc:
                                             example: ["1", "2", "3"]
                     responses:
                         '201':
-                            description: Conseil créé
+                            description: Conseil créé.
                         '400':
-                            description: Données invalides
+                            description: Requête invalide.
                         '401':
-                            description: Non autorisé
+                           description: Authentification requise (jeton manquant, invalide ou expiré).
                         '403':
-                            description: Accès réservé aux administrateurs.
+                            $ref: '#/components/responses/Forbidden'
             /api/advice/{id}:
                 put:
                     summary: Modification d’un conseil
@@ -162,20 +174,41 @@ nelmio_api_doc:
                         '200':
                             description: Conseil modifié
                         '400':
-                            description: Données invalides.
+                            description: Requête invalide.
                         '401': 
-                            description: Authentification requise (jeton manquant, invalide ou expiré).
+                            $ref: '#/components/responses/Unauthorized'
                         '403':
-                            description: Accès réservé aux administrateurs.
+                            $ref: '#/components/responses/Forbidden'
                         '404':
                             description: Conseil non trouvé
                 delete:
-                    summary: Suppression d’un conseil
+                    summary: Suppression d’un conseil.
                     responses:
                         '204':
-                            description: Conseil supprimé
+                            description: Conseil supprimé.
                         '404':
-                            description: Conseil non trouvé
+                            description: Conseil non trouvé.
+            /api/advice/month/{month}:
+                get:
+                    summary: Récupération des conseils par mois.
+                    parameters:
+                        - name: month
+                          in: path
+                          required: true
+                          schema:
+                              type: string
+                              example: 1
+                    responses:
+                        '200':
+                            description: Liste des conseils pour le mois spécifié.
+                        '400':
+                            description: Mois invalide.
+            /api/advice/current-month:
+                get:
+                    summary: Récupération des conseils pour le mois en cours
+                    responses:
+                        '200':
+                            description: Liste des conseils pour le mois en cours.
         components:
             schemas:
                 Token:
@@ -193,6 +226,25 @@ nelmio_api_doc:
                         password:
                             type: string
                             default: password
+            responses:
+                Unauthorized:
+                    description: Authentification requise (jeton manquant, invalide ou expiré).
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    status:
+                                        type: integer
+                                        example: 401
+                                    code:
+                                        type: string
+                                        example: TOKEN_NOT_FOUND
+                                    message:
+                                        type: string
+                                        example: Authentification requise, jeton d\'authentificationmanquant.
+                Forbidden:
+                    description: Accès interdit, vous n\'avez pas les droits pour accéder à cette ressource.'
             securitySchemes:
                 bearerAuth:
                     type: http

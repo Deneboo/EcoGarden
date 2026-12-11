@@ -20,7 +20,7 @@ class ExceptionSubscriber implements EventSubscriberInterface
             $message = match ($status) {
                 400 => 'Requête invalide.',
                 401 => 'Authentification requise.',
-                403 => 'Accès interdit.',
+                403 => 'Accès interdit, vous n\'avez pas les droits pour accéder à cette ressource.',
                 404 => 'Ressource non trouvée.',
                 405 => 'Méthode HTTP non autorisée.',
                 409 => 'Conflit avec une ressource existante.',
