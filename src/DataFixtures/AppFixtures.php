@@ -12,10 +12,20 @@ class AppFixtures extends Fixture
 {
     public function load(ObjectManager $manager): void
     {
+        UserFactory::createOne([
+            'username' => 'admin',
+            'roles' => ['ROLE_ADMIN'],
+            'password' => password_hash('password', PASSWORD_DEFAULT),
+            'postCode' => '75001'
+
+        ]);
+        // Load user data using UserFactory
         UserFactory::createMany(5);
-         foreach (AdviceData::ADVICES as $data) {
+
+        // Load advice data from AdviceData class
+        foreach (AdviceData::ADVICES as $data) {
             $advice = new Advice();
-            $advice->setMonths($data['month']);
+            $advice->setMonths($data['months']);
             $advice->setDescription($data['description']);
 
             $manager->persist($advice);

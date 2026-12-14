@@ -2,7 +2,7 @@ nelmio_api_doc:
     documentation:
         info:
             title: Ecogarden API
-            description: Documentation de l'API Ecogarden
+            description: Documentation de l'API EcoGarden
             version: 1.0.0
         paths:
             /api/auth:
@@ -11,9 +11,9 @@ nelmio_api_doc:
                     operationId: postCredentialsItem
                     tags:
                         - Token
-                    summary: Permet d'obtenir le token JWT pour se logger.
+                    summary: Permet d'obtenir le token JWT pour s'identifier.
                     requestBody:
-                        description: Crée un nouveau token JWT
+                        description: Identifiants nécessaires à l'authentification.
                         content:
                             application/json:
                                 schema:
@@ -27,14 +27,19 @@ nelmio_api_doc:
                                         $ref: '#/components/schemas/Token'
                         '401':
                             description: Identifiants invalides.
+                        '500':
+                            description: Erreur serveur.
             /api/user:
                 get:
                     summary: Récupération de tous les utilisateurs
                     responses:
                         '200':
                             description: Liste des utilisateurs
+                        '500':
+                            description: Erreur serveur.
             /api/user/create:
                 post:
+                    security: []
                     summary: Création d’un utilisateur
                     requestBody:
                         required: true
@@ -62,6 +67,8 @@ nelmio_api_doc:
                             description: Utilisateur créé
                         '400':
                             description: Données invalides
+                        '500':
+                            description: Erreur serveur.
             /api/user/{id}:
                 get:
                     summary: Récupération d’un utilisateur par son ID
@@ -79,8 +86,17 @@ nelmio_api_doc:
                             description: Requête invalide.
                         '404':
                             description: Utilisateur non trouvé.
+                        '500':
+                            description: Erreur serveur.
                 put:
                     summary: Modification d’un utilisateur
+                    parameters:
+                        - name: id
+                          in: path
+                          required: true
+                          schema:
+                              type: integer
+                              example: 1
                     requestBody:
                         required: true
                         content:
@@ -94,7 +110,7 @@ nelmio_api_doc:
                                         password:
                                             type: string
                                             example: password
-                                        poscode:
+                                        postcode:
                                             type: string
                                             example: 75000
                                         roles:
@@ -113,13 +129,24 @@ nelmio_api_doc:
                             $ref: '#/components/responses/Forbidden'
                         '404':
                             description: Utilisateur non trouvé.
+                        '500':
+                            description: Erreur serveur.
                 delete:
                     summary: Suppression d’un Utilisateur
+                    parameters:
+                        - name: id
+                          in: path
+                          required: true
+                          schema:
+                              type: integer
+                              example: 1
                     responses:
                         '204':
                             description: Utilisateur supprimé.
                         '404':
                             description: Utilisateur non trouvé.
+                        '500':
+                            description: Erreur serveur.
             /api/advice/month/{month}:
                 get:
                     summary: Récupération des conseils par mois.
@@ -135,12 +162,38 @@ nelmio_api_doc:
                             description: Liste des conseils pour le mois spécifié.
                         '400':
                             description: Mois invalide.
+                        '500':
+                            description: Erreur serveur.
             /api/advice:
                 get:
                     summary: Récupération de tous les conseils avec pagination.
+                    parameters:
+                        - name: page
+                          in: query
+                          required: false
+                          description: Numéro de la page à récupérer.
+                          schema:
+                              type: integer
+                              default: 1
+                              minimum: 1
+                              example: 1
+                        - name: limit
+                          in: query
+                          required: false
+                          description: Nombre de conseils par page (entre 1 et 10).
+                          schema:
+                              type: integer
+                              default: 5
+                              minimum: 1
+                              maximum: 10
+                              example: 5
                     responses:
                         '200':
-                            description: Liste des conseils
+                            description: Liste des conseils.
+                        '400':
+                            description: Format du mois invalide ou mois hors limites.
+                        '500':
+                            description: Erreur serveur.
                 post:
                     summary: Création d’un conseil
                     requestBody:
@@ -167,6 +220,8 @@ nelmio_api_doc:
                            description: Authentification requise (jeton manquant, invalide ou expiré).
                         '403':
                             $ref: '#/components/responses/Forbidden'
+                        '500':
+                            description: Erreur serveur.
             /api/advice/{id}:
                 put:
                     summary: Modification d’un conseil
@@ -195,7 +250,9 @@ nelmio_api_doc:
                         '403':
                             $ref: '#/components/responses/Forbidden'
                         '404':
-                            description: Conseil non trouvé
+                            description: Conseil non trouvé.
+                        '500':
+                            description: Erreur serveur.
                 delete:
                     summary: Suppression d’un conseil.
                     responses:
@@ -203,6 +260,28 @@ nelmio_api_doc:
                             description: Conseil supprimé.
                         '404':
                             description: Conseil non trouvé.
+                        '500':
+                            description: Erreur serveur.
+            /api/weather:
+                get:
+                    summary: Récupération des données météo pour un code postal de l'utilisateur.
+                    responses:
+                        '200':
+                            description: Données météo récupérées avec succès.
+                        '404':
+                            description: Données météo non trouvées ou code postal non trouvé.
+                        '500':
+                            description: Erreur serveur.
+            /api/weather/full:
+                get:
+                    summary: Récupération plus complètes des données météo pour un code postal de l'utilisateur.
+                    responses:
+                        '200':
+                            description: Données météo récupérées avec succès.
+                        '404':
+                            description: Données météo non trouvées ou code postal non trouvé.
+                        '500':
+                            description: Erreur serveur.
         components:
             schemas:
                 Token:
@@ -236,9 +315,18 @@ nelmio_api_doc:
                                         example: TOKEN_NOT_FOUND
                                     message:
                                         type: string
-                                        example: Authentification requise, jeton d\'authentificationmanquant.
+                                        example: Authentification requise, jeton d'authentification manquant.
                 Forbidden:
-                    description: Accès interdit, vous n\'avez pas les droits pour accéder à cette ressource.'
+                    description: Accès interdit, vous n'avez pas les droits pour accéder à cette ressource.'
+                    content:
+                        application/json:
+                            schema:
+                                type: object
+                                properties:
+                                    status:
+                                        type: integer
+                                    message:
+                                        type: string
             securitySchemes:
                 bearerAuth:
                     type: http
