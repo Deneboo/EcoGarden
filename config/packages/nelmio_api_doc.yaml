@@ -117,7 +117,7 @@ nelmio_api_doc:
                                             type: array
                                             items:
                                                 type: string
-                                            example: ["1", "2", "3"]
+                                            example: ["ROLE_USER", "ROLE_ADMIN"]
                     responses:
                         '200':
                             description: Utilisateur modifié
