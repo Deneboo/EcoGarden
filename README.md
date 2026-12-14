@@ -39,9 +39,9 @@ symfony console doctrine:migration:migrate
 symfony console doctrine:fixtures:load
 ```
 
-## Ouvrir l'application
+## Tester l'API
 
-Une fois le serveur démarré, l'application est accessible à l'adresse suivante :
+Une fois le serveur démarré, la doccumentation de l'API est accessible à l'adresse suivante :
 
 **http://localhost:8000/api/doc**
 
