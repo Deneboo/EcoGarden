@@ -33,9 +33,10 @@ final class UserFactory extends PersistentObjectFactory
     #[\Override]
     protected function defaults(): array|callable
     {
+        $defaultPostCodes = ['75001', '76000', '69001', '49000', '56000'];
         return [
             'username' => self::faker()->username(),
-            'postCode' => self::faker()->postcode(),
+            'postCode' => self::faker()->randomElement($defaultPostCodes),
             'roles' => [self::faker()->randomElement([
                 'ROLE_USER',
                 'ROLE_ADMIN',

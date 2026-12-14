@@ -5,21 +5,19 @@ namespace App\DataFixtures;
 class AdviceData
 {
    public const ADVICES = [
-        // JANVIER
+        // Hiver
         [
-            'months' => ['1'],
+            'months' => ['1', '2'],
             'description' => 'Protégez les plantes sensibles avec un voile d’hivernage et paillez les pieds pour préserver les racines du froid.',
         ],
         [
-            'months' => ['1'],
+            'months' => ['1', '2'],
             'description' => 'Profitez de l’hiver pour nettoyer, désinfecter et affûter vos outils de jardinage.',
         ],
         [
-            'months' => ['1'],
+            'months' => ['1', '2'],
             'description' => 'Hors période de gel, taillez les pommiers et poiriers à pépins pour favoriser leur fructification.',
         ],
-
-        // FÉVRIER
         [
             'months' => ['2'],
             'description' => 'Commencez les premiers semis sous abri : tomates, poivrons et aubergines peuvent être semés au chaud.',
@@ -32,8 +30,6 @@ class AdviceData
             'months' => ['2'],
             'description' => 'Plantez les framboisiers, groseilliers et cassissiers hors période de gel.',
         ],
-
-        // MARS
         [
             'months' => ['3'],
             'description' => 'Aérez la terre sans la retourner profondément et incorporez du compost mûr avant les plantations.',
@@ -47,7 +43,7 @@ class AdviceData
             'description' => 'Plantez les premières pommes de terre lorsque le sol est suffisamment réchauffé et ressuyé.',
         ],
 
-        // AVRIL
+        // Printemps
         [
             'months' => ['4'],
             'description' => 'Replantez les jeunes plants de tomates, salades et choux dans des godets individuels lorsqu’ils ont développé quelques vraies feuilles.',
@@ -60,22 +56,18 @@ class AdviceData
             'months' => ['4'],
             'description' => 'Gardez les voiles de protection à portée de main pour protéger les jeunes plantations des dernières gelées.',
         ],
-
-        // MAI
         [
             'months' => ['5'],
             'description' => 'Après les dernières gelées, installez les tomates, courgettes, concombres et aubergines en pleine terre.',
         ],
         [
-            'months' => ['5'],
+            'months' => ['5', '6'],
             'description' => 'Supprimez les gourmands des variétés de tomates qui nécessitent une taille afin de favoriser le développement des tiges principales.',
         ],
         [
-            'months' => ['5'],
+            'months' => ['5', '6'],
             'description' => 'Prélevez des tiges de menthe, de romarin ou de sauge pour réaliser des boutures et multiplier vos plantes.',
         ],
-
-        // JUIN
         [
             'months' => ['6'],
             'description' => 'Profitez de la souplesse des jeunes branches pour réaliser des marcottages sur les plantes adaptées comme le jasmin ou le chèvrefeuille.',
@@ -89,7 +81,7 @@ class AdviceData
             'description' => 'Effectuez une taille légère des haies pour conserver leur forme, en vérifiant au préalable l’absence de nids d’oiseaux.',
         ],
 
-        // JUILLET
+        // Eté
         [
             'months' => ['7'],
             'description' => 'Prélevez des boutures semi-aoûtées sur les arbustes comme les hortensias, les lavandes et les fuchsias.',
@@ -99,11 +91,9 @@ class AdviceData
             'description' => 'Récoltez régulièrement les courgettes, haricots et tomates pour encourager la production de nouveaux fruits.',
         ],
         [
-            'months' => ['7'],
+            'months' => ['7', '8', '9'],
             'description' => 'Arrosez de préférence tôt le matin ou en soirée, directement au pied des plantes pour limiter l’évaporation.',
         ],
-
-        // AOÛT
         [
             'months' => ['8'],
             'description' => 'Semez les mâches, épinards et radis d’hiver pour préparer les prochaines récoltes.',
@@ -116,8 +106,6 @@ class AdviceData
             'months' => ['8'],
             'description' => 'Divisez les rhizomes d’iris après leur floraison pour renouveler les touffes et favoriser leur floraison future.',
         ],
-
-        // SEPTEMBRE
         [
             'months' => ['9'],
             'description' => 'Installez de nouveaux plants de fraisiers dans un sol enrichi en compost pour favoriser leur enracinement avant l’hiver.',
@@ -131,7 +119,7 @@ class AdviceData
             'description' => 'Récupérez les graines des fleurs et légumes arrivés à maturité. Faites-les sécher avant de les conserver dans des sachets étiquetés.',
         ],
 
-        // OCTOBRE
+        // Automne
         [
             'months' => ['10'],
             'description' => 'Plantez les tulipes, narcisses, crocus et jacinthes pour profiter de leur floraison au printemps.',
@@ -144,22 +132,18 @@ class AdviceData
             'months' => ['10'],
             'description' => 'Rentrez les plantes en pot sensibles au froid et protégez celles qui restent à l’extérieur.',
         ],
-
-        // NOVEMBRE
         [
             'months' => ['11'],
             'description' => 'Plantez les arbres fruitiers à racines nues pendant leur repos végétatif, hors période de gel.',
         ],
         [
-            'months' => ['11'],
+            'months' => ['11', '12'],
             'description' => 'Ramassez les feuilles malades et utilisez les feuilles saines pour enrichir votre compost ou protéger le sol.',
         ],
         [
             'months' => ['11'],
             'description' => 'Ajoutez les déchets végétaux du jardin et les feuilles mortes au compost en veillant à équilibrer les matières vertes et brunes.',
         ],
-
-        // DÉCEMBRE
         [
             'months' => ['12'],
             'description' => 'Paillez les pieds des plantes sensibles et protégez les jeunes plantations contre les fortes gelées.',

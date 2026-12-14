@@ -67,6 +67,7 @@
         "symfony/polyfill-php84": "*"
     },
     "scripts": {
+        "start": "docker compose up --build -d && symfony serve -d && open http://localhost:8000/api/doc",
         "auto-scripts": {
             "cache:clear": "symfony-cmd",
             "assets:install %PUBLIC_DIR%": "symfony-cmd"

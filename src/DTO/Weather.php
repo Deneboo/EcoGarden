@@ -8,7 +8,7 @@ class Weather
 {
     public function __construct(
         #[Groups(['getWeather', 'getWeatherFull'])]
-        private readonly ?string $apiProvider = null,
+        private readonly string $apiProvider,
         #[Groups(['getWeather', 'getWeatherFull'])]
         private readonly float $temperature,
         #[Groups(['getWeather', 'getWeatherFull'])]
@@ -28,7 +28,7 @@ class Weather
         private readonly ?string $icon = null
     ) {}
 
-    public function getApiProvider(): ?string
+    public function getApiProvider(): string
     {
         return $this->apiProvider;
     }
