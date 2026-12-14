@@ -14,7 +14,7 @@ Symfony CLI
 1. Cloner le dépôt :
 
 ```bash
-git clone [(https://github.com/Deneboo/EcoGarden.git)]
+git clone https://github.com/Deneboo/EcoGarden.git
 ```
 
 ```bash
@@ -27,8 +27,14 @@ cd EcoGarden
 composer start
 ```
 
-1. Importer les fixtures :
+3. Lancer les migrations :
+ 
+```bash
+symfony console doctrine:migration:migrate
+```
 
+4. Importer les fixtures :
+   
 ```bash
 symfony console doctrine:fixtures:load
 ```
