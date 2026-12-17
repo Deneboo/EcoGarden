@@ -19,7 +19,7 @@ final class UpdateAdviceController extends AbstractController
 {
     #[IsGranted('ROLE_ADMIN', message: 'Accès réservé aux administrateurs.')]
     #[Route('/api/advice/{id}', name: 'app_advice_update', requirements: ['id' => '\d+'], methods: ['PUT'])]
-    public function __invoke(int $id, Request $request, SerializerInterface $serializer, Advice $advice, EntityManagerInterface $em, TagAwareCacheInterface $cachePool, ValidatorInterface $validator, ValidationErrorService $validationErrorService): JsonResponse
+    public function __invoke(Request $request, SerializerInterface $serializer, Advice $advice, EntityManagerInterface $em, TagAwareCacheInterface $cachePool, ValidatorInterface $validator, ValidationErrorService $validationErrorService): JsonResponse
     {
         $serializer->deserialize(
             $request->getContent(),
@@ -33,15 +33,6 @@ final class UpdateAdviceController extends AbstractController
                 ['erreur' => 'Vous devez renseigner au moins un mois.'],
                 Response::HTTP_BAD_REQUEST
             );
-        }
-
-        foreach ($advice->getMonths() as $month) {
-            if ($month < 1 || $month > 12) {
-                return new JsonResponse(
-                    ['erreur' => 'Mois invalide. Chaque mois doit être compris entre 1 et 12.'],
-                    Response::HTTP_BAD_REQUEST
-                );
-            }
         }
 
         $errors = $validator->validate($advice, null, ['update']);
