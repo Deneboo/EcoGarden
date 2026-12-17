@@ -21,7 +21,7 @@ class OpenWeatherMapProvider implements WeatherProviderInterface
     ) {
     }
 
-    public function getWeather(Location $location): Weather
+    public function getWeather(Location $location, string $locationString): Weather
     {
         $response = $this->client->request(
             'GET',
@@ -39,6 +39,9 @@ class OpenWeatherMapProvider implements WeatherProviderInterface
 
         $data = $response->toArray();
 
-        return $this->mapping->map($data);
+        return $this->mapping->map(
+            $data,
+            $locationString
+        );
     }
 }

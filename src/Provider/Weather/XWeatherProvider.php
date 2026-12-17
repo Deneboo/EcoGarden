@@ -23,7 +23,7 @@ class XWeatherProvider implements WeatherProviderInterface
     ) {
     }
 
-    public function getWeather(Location $location): Weather
+    public function getWeather(Location $location, string $locationString): Weather
     {
         $response = $this->client->request(
             'GET',
@@ -51,6 +51,9 @@ class XWeatherProvider implements WeatherProviderInterface
             throw new \RuntimeException('Impossible de récupérer les données météo.');
         }
 
-        return $this->mapping->map($data);
+        return $this->mapping->map(
+            $data,
+            $locationString
+        );
     }
 }

@@ -57,11 +57,6 @@ nelmio_api_doc:
                                         postcode:
                                             type: string
                                             example: 75000
-                                        roles:
-                                            type: array
-                                            items:
-                                                type: string
-                                            example: ["1", "2", "3"]
                     responses:
                         '201':
                             description: Utilisateur créé
@@ -272,7 +267,7 @@ nelmio_api_doc:
                             description: Données météo non trouvées ou code postal non trouvé.
                         '500':
                             description: Erreur serveur.
-            /api/weather/full:
+            /api/weather-full:
                 get:
                     summary: Récupération plus complètes des données météo pour un code postal de l'utilisateur.
                     responses:

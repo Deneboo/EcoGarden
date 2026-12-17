@@ -44,7 +44,7 @@ final class GetAdviceController extends AbstractController
             if (strlen($month) > 2 || !ctype_digit($month)) {
                 return new JsonResponse(['erreur' => 'Mauvais format pour le mois. le mois doit être un nombre à deux chiffres entre 1 et 12.'], Response::HTTP_BAD_REQUEST);
             } else if ((int)$month < 1 || (int)$month > 12) {
-                return new JsonResponse(['erreur' => 'Mois invalide. le mois doit être un nombre entre 01 et 12.'], Response::HTTP_BAD_REQUEST);
+                return new JsonResponse(['erreur' => 'Mois invalide. le mois doit être un nombre entre 1 et 12.'], Response::HTTP_BAD_REQUEST);
             }
         } else {
             $month = date('m');

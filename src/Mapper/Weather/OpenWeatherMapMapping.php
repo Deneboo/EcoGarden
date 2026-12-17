@@ -3,14 +3,21 @@
 namespace App\Mapper\Weather;
 
 use App\DTO\Weather;
+use App\Utils\LocationTypeDetector;
 
 class OpenWeatherMapMapping
 {
-    public function map(array $data): Weather
+        
+    public function __construct(
+        private readonly LocationTypeDetector $locationTypeDetector
+    ) {}
+    public function map(array $data, string $locationString): Weather
     {
+        $isPostCode = $this->locationTypeDetector->isPostCode($locationString);
+
         return new Weather(
             apiProvider: 'Ces prévisions vous sont proposées par OpenWeatherMap',
-            city: ucfirst($data['name']),
+            city: $isPostCode ? ucfirst($data['name']) : ucfirst($locationString),
             temperature: $data['main']['temp'],
             feelsLike: $data['main']['feels_like'],
             humidity: $data['main']['humidity'],
