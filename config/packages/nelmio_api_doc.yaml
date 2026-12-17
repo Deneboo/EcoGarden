@@ -54,7 +54,7 @@ nelmio_api_doc:
                                         password:
                                             type: string
                                             example: password
-                                        postcode:
+                                        postCode:
                                             type: string
                                             example: 75000
                     responses:

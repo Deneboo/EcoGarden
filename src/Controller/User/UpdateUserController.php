@@ -35,7 +35,10 @@ final class UpdateUserController extends AbstractController
             $request->getContent(),
             User::class,
             'json',
-            ['object_to_populate' => $user]
+            [
+                'groups' => ['createUser', 'updateUser'],
+                'object_to_populate' => $user,
+            ]
         );
 
         $passwordInput = $serializer->deserialize(
