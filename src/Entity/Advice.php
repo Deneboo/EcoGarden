@@ -28,7 +28,18 @@ class Advice
 
     #[ORM\Column(length: 2)]
     #[Assert\NotBlank(
+        message: 'Vous devez renseigner au moins un mois.',
         groups: ['create']
+    )]
+    #[Assert\All(
+        constraints: [
+            new Assert\Type('string'),
+            new Assert\Regex(
+                pattern: '/^(?:[1-9]|1[0-2])$/',
+                message: 'Chaque mois doit être un entier compris entre 1 et 12, sans zéro initial.'
+            )
+        ],
+        groups: ['create', 'update']
     )]
     private array $months = [];
 
