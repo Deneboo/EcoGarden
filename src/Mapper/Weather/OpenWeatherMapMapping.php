@@ -17,7 +17,7 @@ class OpenWeatherMapMapping
 
         return new Weather(
             apiProvider: 'Ces prévisions vous sont proposées par OpenWeatherMap',
-            city: $isPostCode ? ucfirst($data['name']) : $locationString,
+            city: $isPostCode ? ucfirst($data['name']) : ucfirst($locationString),
             temperature: $data['main']['temp'],
             feelsLike: $data['main']['feels_like'],
             humidity: $data['main']['humidity'],

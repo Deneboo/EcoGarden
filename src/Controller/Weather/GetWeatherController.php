@@ -31,7 +31,7 @@ final class GetWeatherController extends AbstractController
         return $this->getWeatherResponse($request, 'getWeather');
     }
 
-    #[Route('/api/weather/full', name: 'app_weather_full', methods: ['GET'])]
+    #[Route('/api/weather-full', name: 'app_weather_full', methods: ['GET'])]
     public function getWeatherFull(Request $request): JsonResponse
     {
         return $this->getWeatherResponse($request, 'getWeatherFull');

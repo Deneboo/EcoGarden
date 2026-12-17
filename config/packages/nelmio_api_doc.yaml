@@ -267,7 +267,7 @@ nelmio_api_doc:
                             description: Données météo non trouvées ou code postal non trouvé.
                         '500':
                             description: Erreur serveur.
-            /api/weather/full:
+            /api/weather-full:
                 get:
                     summary: Récupération plus complètes des données météo pour un code postal de l'utilisateur.
                     responses:
