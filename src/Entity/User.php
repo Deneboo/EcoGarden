@@ -40,7 +40,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      * @var string The hashed password
      */
     #[ORM\Column]
-    #[Groups(['createUser'])]
+    #[Groups(['createUser', 'updateUser'])]
     private ?string $password = null;
 
     #[ORM\Column(length: 5)]
