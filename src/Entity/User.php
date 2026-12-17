@@ -26,29 +26,30 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         message: 'Le pseudo de l\'utilisateur est obligatoire',
         groups: ['create']
     )]
-    #[Groups(['getUser'])]
+    #[Groups(['getUser', 'createUser'])]
     private ?string $username = null;
 
     /**
      * @var list<string> The user roles
      */
     #[ORM\Column]
-    #[Groups(['getUser'])]
+    #[Groups(['getUser', 'updateUser'])]
     private array $roles = [];
 
     /**
      * @var string The hashed password
      */
     #[ORM\Column]
+    #[Groups(['createUser'])]
     private ?string $password = null;
 
     #[ORM\Column(length: 5)]
-    #[Groups(['getUser'])]
-     #[Assert\NotBlank(
+    #[Groups(['getUser', 'createUser'])]
+    #[Assert\NotBlank(
         message: 'Le code postal est obligatoire',
         groups: ['create']
     )]
-    #[PostCode(groups: ['create', 'update'])]
+    #[PostCode]
     private ?string $postCode = null;
 
     public function getId(): ?int

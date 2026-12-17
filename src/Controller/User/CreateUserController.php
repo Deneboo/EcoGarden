@@ -13,6 +13,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Serializer\Exception\ExtraAttributesException;
 use Symfony\Component\Serializer\SerializerInterface;
 use Symfony\Component\Validator\ConstraintViolationList;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
@@ -29,10 +30,22 @@ final class CreateUserController extends AbstractController
         ValidationErrorService $validationErrorService
     ): JsonResponse
     {
-       $user = $serializer->deserialize(
-            $request->getContent(), 
-            User::class, 'json'
-        );
+        try {
+            $user = $serializer->deserialize(
+                $request->getContent(),
+                User::class,
+                'json',
+                [
+                    'groups' => ['createUser'],
+                    'allow_extra_attributes' => false,
+                ]
+            );
+        } catch (ExtraAttributesException $e) {
+            return new JsonResponse(
+                ['message' => 'Seuls les champs username, password et postCode sont autorisés.'],
+                Response::HTTP_BAD_REQUEST
+            );
+        }
 
        $passwordInput = $serializer->deserialize(
             $request->getContent(),
@@ -67,9 +80,7 @@ final class CreateUserController extends AbstractController
             );
         }
 
-        if ($user->getRoles() === null) {
-            $user->setRoles(['ROLE_USER']);
-        }
+        $user->setRoles(['ROLE_USER']);
 
         $user->setPassword(
             $passwordHasher->hashPassword($user, $passwordInput->password)
