@@ -57,11 +57,6 @@ nelmio_api_doc:
                                         postcode:
                                             type: string
                                             example: 75000
-                                        roles:
-                                            type: array
-                                            items:
-                                                type: string
-                                            example: ["1", "2", "3"]
                     responses:
                         '201':
                             description: Utilisateur créé

@@ -6,5 +6,5 @@ use App\DTO\Location;
 
 interface LocationProviderInterface
 {
-    public function getLocation(string $postcode): ?Location;
+    public function getLocation(string $locationString): ?Location;
 }

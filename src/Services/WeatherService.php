@@ -8,6 +8,7 @@ use App\Exception\LocationNotFoundException;
 use App\Exception\WeatherProviderException;
 use App\Interface\LocationProviderInterface;
 use App\Interface\WeatherProviderInterface;
+use App\Utils\LocationTypeDetector;
 use Symfony\Contracts\Cache\ItemInterface;
 use Symfony\Contracts\Cache\TagAwareCacheInterface;
 
@@ -17,62 +18,69 @@ class WeatherService
         private readonly LocationProviderInterface $locationProvider,
         private readonly WeatherProviderInterface $weatherProvider,
         private readonly TagAwareCacheInterface $cache,
+        private readonly LocationTypeDetector $locationTypeDetector
     ) {}
 
     /**
-     * Get the weather for a given postcode and with optional cache refresh.
+     * Get the weather for a given location and with optional cache refresh.
      *
-     * @param string $postCode The postcode to get the weather for.
+     * @param string $location is the postcode or city to get the weather for.
      * @param bool $forceRefresh Whether to force a refresh of the cached data.
      *
-     * @return Weather The weather data for the given postcode.
+     * @return Weather The weather data for the given location.
      *
-     * @throws LocationNotFoundException If the location for the given postcode cannot be found.
+     * @throws LocationNotFoundException If the location for the given location cannot be found.
      * @throws WeatherProviderException If there is an error retrieving the weather data.
      */
-    public function getWeather(string $postCode, bool $forceRefresh = false): Weather
+    public function getWeather(string $location, bool $forceRefresh = false): Weather
     {
         if ($forceRefresh) {
             $this->cache->invalidateTags(['weather']);
         }
 
         return $this->cache->get(
-            "weather_{$postCode}",
-            function (ItemInterface $item) use ($postCode): Weather {
+            "weather_{$location}",
+            function (ItemInterface $item) use ($location): Weather {
                 $item->tag(['weather']);
                 $item->expiresAfter(900); // 15 minutes
 
-                return $this->fetchWeather($postCode);
+                return $this->fetchWeather($location);
             }
         );
     }
 
     /**
-     * Fetch the weather data for a given postcode.
+     * Fetch the weather data for a given location.
      *
-     * @param string $postCode The postcode to fetch weather data for.
+     * @param string $location The location to fetch weather data for.
      *
-     * @return Weather The weather data for the given postcode.
+     * @return Weather The weather data for the given postcode or city.
      *
      * @throws LocationNotFoundException If the location for the given postcode cannot be found.
      * @throws WeatherProviderException If there is an error retrieving the weather data.
      */
-    private function fetchWeather(string $postCode): Weather
+    private function fetchWeather(string $location): Weather
     {
         try {
-            $geoLocation = $this->locationProvider->getLocation($postCode);
+            $geoLocation = $this->locationProvider->getLocation($location);
+            $isPostCode = $this->locationTypeDetector->isPostCode($location);
+
             if ($geoLocation === null) {
+                $isPostCode ?
                 throw new LocationNotFoundException(
                     'Localisation introuvable pour ce code postal.'
+                ) :
+                throw new LocationNotFoundException(
+                    'Localisation introuvable pour cette ville.'
                 );
             }
 
-            $location = new Location(
+            $gpsLocation = new Location(
                 latitude: $geoLocation->getLatitude(),
                 longitude: $geoLocation->getLongitude()
             );
+            return $this->weatherProvider->getWeather($gpsLocation, $location);
 
-            return $this->weatherProvider->getWeather($location);
         } catch (LocationNotFoundException $e) {
             throw $e;
         } catch (\Throwable $e) {

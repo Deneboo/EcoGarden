@@ -19,6 +19,12 @@ final class GetWeatherController extends AbstractController
     private readonly LoggerInterface $logger
     ) {}
 
+    #[Route('/api/weather/{city}', name: 'app_weather_city', methods: ['GET'])]
+    public function getWeatherByCity(Request $request, string $city): JsonResponse
+    {
+        return $this->getWeatherResponse($request, 'getWeather', $city);
+    }
+
     #[Route('/api/weather', name: 'app_weather', methods: ['GET'])]
     public function getWeather(Request $request): JsonResponse
     {
@@ -39,7 +45,7 @@ final class GetWeatherController extends AbstractController
      *
      * @return JsonResponse The JSON response containing the weather information or an error message.
      */
-    private function getWeatherResponse(Request $request, string $group): JsonResponse
+    private function getWeatherResponse(Request $request, string $group, ?string $city = null): JsonResponse
     {
         try {
             $user = $this->getUser();
@@ -48,24 +54,25 @@ final class GetWeatherController extends AbstractController
             if (!$user instanceof User) {
                 throw $this->createAccessDeniedException();
             }
-            $postCode = $user->getPostCode();
 
-            if (empty($postCode)) {
+            $locationString = $city ? trim($city) : $user->getPostCode();
+
+            if (empty($locationString)) {
                 return $this->json([
-                    'message' => 'Aucun code postal renseigné.'
+                    'message' => 'Pas de localité renseignée.'
                 ], JsonResponse::HTTP_BAD_REQUEST);
             }
 
             // Start measuring the duration of the weather retrieval process
             $start = microtime(true);
 
-            $weather = $this->weatherService->getWeather($postCode, $forceRefresh);
+            $weather = $this->weatherService->getWeather($locationString, $forceRefresh);
 
             // Log the duration of the weather retrieval process,in var/dev.log
             $duration = round((microtime(true) - $start), 2);
 
             $this->logger->info('RESPONSE DURATION', [
-                'postcode' => $postCode,
+                'location' => $locationString,
                 'duration' => $duration . ' seconds',
             ]);
 
