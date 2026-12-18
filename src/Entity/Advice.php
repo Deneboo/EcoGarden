@@ -22,6 +22,8 @@ class Advice
     #[Assert\Length(
         min: 2,
         max: 1000,
+        minMessage: 'La description doit contenir au moins {{ limit }} caractères.',
+        maxMessage: 'La description ne doit pas dépasser {{ limit }} caractères.',
         groups: ['create', 'update']
     )]
     private ?string $description = null;
@@ -33,6 +35,9 @@ class Advice
     )]
     #[Assert\All(
         constraints: [
+            new Assert\NotBlank(
+                message: 'Un mois ne peut pas être vide.'
+            ),
             new Assert\Type('string'),
             new Assert\Regex(
                 pattern: '/^(?:[1-9]|1[0-2])$/',

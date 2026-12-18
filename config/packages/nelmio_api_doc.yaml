@@ -83,7 +83,7 @@ nelmio_api_doc:
                             description: Utilisateur non trouvé.
                         '500':
                             description: Erreur serveur.
-                put:
+                patch:
                     summary: Modification d’un utilisateur
                     parameters:
                         - name: id
@@ -197,6 +197,9 @@ nelmio_api_doc:
                             application/json:
                                 schema:
                                     type: object
+                                    required:
+                                        - description
+                                        - months
                                     properties:
                                         description:
                                             type: string
@@ -218,7 +221,7 @@ nelmio_api_doc:
                         '500':
                             description: Erreur serveur.
             /api/advice/{id}:
-                put:
+                patch:
                     summary: Modification d’un conseil
                     requestBody:
                         required: true

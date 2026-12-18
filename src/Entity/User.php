@@ -26,6 +26,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         message: 'Le pseudo de l\'utilisateur est obligatoire',
         groups: ['create']
     )]
+    #[Assert\Length(
+        min: 2,
+        max: 26,
+        groups: ['create', 'update']
+    )]
     #[Groups(['getUser', 'createUser'])]
     private ?string $username = null;
 
@@ -33,6 +38,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      * @var list<string> The user roles
      */
     #[ORM\Column]
+    #[Assert\All(
+        constraints: [
+            new Assert\NotBlank(
+                message: 'Un role ne peut pas être vide.'
+            ),
+        ],
+        groups: ['update']
+    )]
     #[Groups(['getUser', 'updateUser'])]
     private array $roles = [];
 
@@ -47,9 +60,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[Groups(['getUser', 'createUser'])]
     #[Assert\NotBlank(
         message: 'Le code postal est obligatoire',
-        groups: ['create']
+        groups: ['create', 'update']
     )]
-    #[PostCode]
+    #[PostCode(groups: ['create', 'update'])]
     private ?string $postCode = null;
 
     public function getId(): ?int

@@ -20,7 +20,7 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 final class UpdateUserController extends AbstractController
 {
     #[IsGranted('ROLE_ADMIN', message: 'Accès réservé aux administrateurs.')]
-    #[Route('/api/user/{id}', name: 'app_user_update', requirements: ['id' => '\d+'], methods: ['PUT'])]
+    #[Route('/api/user/{id}', name: 'app_user_update', requirements: ['id' => '\d+'], methods: ['PATCH'])]
     public function __invoke(
         Request $request,
         SerializerInterface $serializer,
@@ -40,6 +40,22 @@ final class UpdateUserController extends AbstractController
                 'object_to_populate' => $user,
             ]
         );
+
+        $data = json_decode($request->getContent(), true);
+
+        if (
+            array_key_exists('postCode', $data)
+            && (
+                $data['postCode'] === null
+                || !is_string($data['postCode'])
+                || trim($data['postCode']) === ''
+            )
+        ) {
+            return $this->json(
+                ['erreur' => 'Le code postal ne peut pas être vide.'],
+                Response::HTTP_BAD_REQUEST
+            );
+        }
 
         $passwordInput = $serializer->deserialize(
             $request->getContent(),
