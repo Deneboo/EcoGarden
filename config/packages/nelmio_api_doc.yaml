@@ -61,7 +61,7 @@ nelmio_api_doc:
                         '201':
                             description: Utilisateur créé.
                         '400':
-                            description: '#/components/responses/BadRequest'
+                            $ref: '#/components/responses/BadRequest'
                         '409':
                             description: L'utilisateur existe déjà.
                         '422':
@@ -82,7 +82,7 @@ nelmio_api_doc:
                         '200':
                             description: Détails de l’utilisateur.
                         '400':
-                            description: '#/components/responses/BadRequest'
+                            $ref: '#/components/responses/BadRequest'
                         '404':
                             description: Ressource non trouvée.
                         '500':
@@ -121,7 +121,7 @@ nelmio_api_doc:
                         '200':
                             description: Utilisateur modifié
                         '400':
-                            description: '#/components/responses/BadRequest'
+                            $ref: '#/components/responses/BadRequest'
                         '401': 
                             $ref: '#/components/responses/Unauthorized'
                         '403':
@@ -144,6 +144,8 @@ nelmio_api_doc:
                     responses:
                         '204':
                             description: Utilisateur supprimé.
+                        '400':
+                            $ref: '#/components/responses/BadRequest'
                         '404':
                             description: Ressource non trouvée.
                         '500':
@@ -219,7 +221,7 @@ nelmio_api_doc:
                         '201':
                             description: Conseil créé.
                         '400':
-                            description: '#/components/responses/BadRequest'
+                            $ref: '#/components/responses/BadRequest'
                         '401':
                            description: Authentification requise (jeton manquant, invalide ou expiré).
                         '403':
@@ -250,7 +252,7 @@ nelmio_api_doc:
                         '200':
                             description: Conseil modifié.
                         '400':
-                            description: '#/components/responses/BadRequest'
+                            $ref: '#/components/responses/BadRequest'
                         '401': 
                             $ref: '#/components/responses/Unauthorized'
                         '403':
@@ -266,6 +268,8 @@ nelmio_api_doc:
                     responses:
                         '204':
                             description: Conseil supprimé.
+                        '400':
+                            $ref: '#/components/responses/BadRequest'
                         '404':
                             description: Ressource non trouvée.
                         '500':
