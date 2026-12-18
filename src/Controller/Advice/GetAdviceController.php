@@ -14,7 +14,6 @@ use Symfony\Contracts\Cache\TagAwareCacheInterface;
 
 final class GetAdviceController extends AbstractController
 {
-
     #[Route('/api/advice', name: 'app_advice', methods: ['GET'])]
     public function getAll(
         AdviceRepository $adviceRepository,
