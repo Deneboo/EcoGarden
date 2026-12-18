@@ -30,22 +30,17 @@ final class CreateUserController extends AbstractController
         ValidationErrorService $validationErrorService
     ): JsonResponse
     {
-        try {
-            $user = $serializer->deserialize(
-                $request->getContent(),
-                User::class,
-                'json',
-                [
-                    'groups' => ['createUser'],
-                    'allow_extra_attributes' => false,
-                ]
-            );
-        } catch (ExtraAttributesException $e) {
-            return new JsonResponse(
-                ['message' => 'Seuls les champs username, password et postCode sont autorisés.'],
-                Response::HTTP_BAD_REQUEST
-            );
-        }
+      
+        $user = $serializer->deserialize(
+            $request->getContent(),
+            User::class,
+            'json',
+            [
+                'groups' => ['createUser'],
+                'allow_extra_attributes' => false,
+            ]
+        );
+    
 
        $passwordInput = $serializer->deserialize(
             $request->getContent(),
@@ -74,10 +69,9 @@ final class CreateUserController extends AbstractController
         }
 
         if (count($errors) > 0) {
-            return $this->json(
-                ['errors' => $validationErrorService->getErrors($errors)],
-                Response::HTTP_BAD_REQUEST
-            );
+            return new JsonResponse([
+                'errors' => $validationErrorService->getErrors($errors),
+            ], 422);
         }
 
         $user->setRoles(['ROLE_USER']);

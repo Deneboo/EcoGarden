@@ -6,6 +6,8 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Symfony\Component\Serializer\Exception\ExtraAttributesException;
+use Symfony\Component\Serializer\Exception\NotEncodableValueException;
 
 class ExceptionSubscriber implements EventSubscriberInterface
 {
@@ -13,12 +15,29 @@ class ExceptionSubscriber implements EventSubscriberInterface
     {
         $exception = $event->getThrowable();
 
-        if ($exception instanceof HttpExceptionInterface) {
+        // if ($exception instanceof HttpExceptionInterface) {
 
-            $status = $exception->getStatusCode();
+            // $status = $exception->getStatusCode();
+            // dd(get_class($exception));
+            $status = match (true) {
+                $exception instanceof NotEncodableValueException => 400,
+                $exception instanceof ExtraAttributesException => 400, 
+                $exception instanceof HttpExceptionInterface => $exception->getStatusCode(),
+                default => 500,
+            };
 
-            $message = match ($status) {
-                400 => 'Requête invalide.',
+            $message = match (true) {
+                $exception instanceof NotEncodableValueException =>
+                    'Le JSON envoyé est mal formé.',
+
+                $exception instanceof ExtraAttributesException =>
+                    'La requête contient des attributs non autorisés.',
+
+                default => 'Une erreur interne est survenue.',
+            };
+           
+            $message ??= match ($status) {
+                400 => $exception->getMessage(),
                 401 => 'Authentification requise.',
                 403 => 'Accès interdit, vous n\'avez pas les droits pour accéder à cette ressource.',
                 404 => 'Ressource non trouvée.',
@@ -34,16 +53,16 @@ class ExceptionSubscriber implements EventSubscriberInterface
                 'message' => $message
             ];
 
-            $event->setResponse(new JsonResponse($data));
+            $event->setResponse(new JsonResponse($data, $status));
 
-        } else {
-            $status = 500;
+        // } else {
+        //     $status = 500;
 
-            $event->setResponse(new JsonResponse([
-                'status' => $status,
-                'message' => 'Une erreur interne est survenue.',
-            ], $status));
-        }
+        //     $event->setResponse(new JsonResponse([
+        //         'status' => $status,
+        //         'message' => 'Une erreur interne est survenue.',
+        //     ], $status));
+        // }
     }
 
     public static function getSubscribedEvents(): array
