@@ -5,6 +5,7 @@ namespace App\Repository;
 use App\Entity\Advice;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * @extends ServiceEntityRepository<Advice>
@@ -17,10 +18,19 @@ class AdviceRepository extends ServiceEntityRepository
     }
 
     public function findAllWithPagination(int $page, int $limit) {
-        $qb = $this->createQueryBuilder('b')
+        
+        $totalItems = $this->count([]);
+        $totalPages = (int) ceil($totalItems / $limit);
+
+        if ($totalItems > 0 && $page > $totalPages) {
+            throw new NotFoundHttpException('Cette page n’existe pas.');
+        }
+
+        return $this->createQueryBuilder('b')
             ->setFirstResult(($page - 1) * $limit)
-            ->setMaxResults($limit);
-        return $qb->getQuery()->getResult();
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
     }
 
     /**

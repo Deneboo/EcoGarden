@@ -28,7 +28,7 @@ class ExceptionSubscriber implements EventSubscriberInterface
             $exception instanceof ExtraAttributesException =>
                 'La requête contient des attributs non autorisés.',
             $exception instanceof HttpExceptionInterface && $status === 404 =>
-                'Ressource non trouvée.',
+                $exception->getMessage(),
             default => 'Une erreur interne est survenue.',
         };
            

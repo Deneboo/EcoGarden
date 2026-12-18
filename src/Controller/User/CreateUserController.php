@@ -46,12 +46,13 @@ final class CreateUserController extends AbstractController
             PasswordInput::class,
             'json'
         );
+        
        $existingUser = $em->getRepository(User::class)
             ->findOneBy(['username' => $user->getUsername()]);
 
         if ($existingUser) {
             return new JsonResponse(
-                ['message' => 'Username already exists'],
+                ['message' => 'L\'utilisateur existe déjà'],
                 Response::HTTP_CONFLICT
             );
         }

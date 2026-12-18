@@ -57,6 +57,18 @@ final class UpdateUserController extends AbstractController
             );
         }
 
+        if (array_key_exists('username', $data)) {
+            $existingUser = $em->getRepository(User::class)
+            ->findOneBy(['username' => $user->getUsername()]);
+
+            if ($existingUser) {
+                return new JsonResponse(
+                    ['message' => 'L\'utilisateur existe déjà'],
+                    Response::HTTP_CONFLICT
+                );
+            }
+        }
+
         $passwordInput = $serializer->deserialize(
             $request->getContent(),
             PasswordInput::class,
