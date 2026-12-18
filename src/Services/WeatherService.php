@@ -34,14 +34,16 @@ class WeatherService
      */
     public function getWeather(string $location, bool $forceRefresh = false): Weather
     {
+        $tag = "weather_{$location}";
+        
         if ($forceRefresh) {
-            $this->cache->invalidateTags(['weather']);
+            $this->cache->invalidateTags([$tag]);
         }
 
         return $this->cache->get(
-            "weather_{$location}",
-            function (ItemInterface $item) use ($location): Weather {
-                $item->tag(['weather']);
+            $tag,
+            function (ItemInterface $item) use ($location, $tag): Weather {
+                $item->tag([$tag]);
                 $item->expiresAfter(900); // 15 minutes
 
                 return $this->fetchWeather($location);
