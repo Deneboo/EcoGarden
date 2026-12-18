@@ -59,9 +59,13 @@ nelmio_api_doc:
                                             example: 75000
                     responses:
                         '201':
-                            description: Utilisateur créé
+                            description: Utilisateur créé.
                         '400':
-                            description: Données invalides
+                            description: '#/components/responses/BadRequest'
+                        '409':
+                            description: L'utilisateur existe déjà.
+                        '422':
+                            description: Les données envoyées sont invalides.
                         '500':
                             description: Erreur serveur.
             /api/user/{id}:
@@ -78,9 +82,11 @@ nelmio_api_doc:
                         '200':
                             description: Détails de l’utilisateur.
                         '400':
-                            description: Requête invalide.
+                            description: >
+                                La requête contient des paramètres ou des en-têtes invalides,
+                                ou ne respecte pas le format attendu.
                         '404':
-                            description: Utilisateur non trouvé.
+                            description: Ressource non trouvée.
                         '500':
                             description: Erreur serveur.
                 patch:
@@ -117,13 +123,15 @@ nelmio_api_doc:
                         '200':
                             description: Utilisateur modifié
                         '400':
-                            description: Requête invalide.
+                            description: '#/components/responses/BadRequest'
                         '401': 
                             $ref: '#/components/responses/Unauthorized'
                         '403':
                             $ref: '#/components/responses/Forbidden'
                         '404':
-                            description: Utilisateur non trouvé.
+                            description: Ressource non trouvée.
+                        '422':
+                            description: Les données envoyées sont invalides.
                         '500':
                             description: Erreur serveur.
                 delete:
@@ -139,7 +147,7 @@ nelmio_api_doc:
                         '204':
                             description: Utilisateur supprimé.
                         '404':
-                            description: Utilisateur non trouvé.
+                            description: Ressource non trouvée.
                         '500':
                             description: Erreur serveur.
             /api/advice/month/{month}:
@@ -213,11 +221,13 @@ nelmio_api_doc:
                         '201':
                             description: Conseil créé.
                         '400':
-                            description: Requête invalide.
+                            description: '#/components/responses/BadRequest'
                         '401':
                            description: Authentification requise (jeton manquant, invalide ou expiré).
                         '403':
                             $ref: '#/components/responses/Forbidden'
+                        '422':
+                            description: Les données envoyées sont invalides.
                         '500':
                             description: Erreur serveur.
             /api/advice/{id}:
@@ -240,15 +250,17 @@ nelmio_api_doc:
                                             example: ["1", "2", "3"]
                     responses:
                         '200':
-                            description: Conseil modifié
+                            description: Conseil modifié.
                         '400':
-                            description: Requête invalide.
+                            description: '#/components/responses/BadRequest'
                         '401': 
                             $ref: '#/components/responses/Unauthorized'
                         '403':
                             $ref: '#/components/responses/Forbidden'
                         '404':
-                            description: Conseil non trouvé.
+                            description: Ressource non trouvée.
+                        '422':
+                            description: Les données envoyées sont invalides.
                         '500':
                             description: Erreur serveur.
                 delete:
@@ -257,7 +269,7 @@ nelmio_api_doc:
                         '204':
                             description: Conseil supprimé.
                         '404':
-                            description: Conseil non trouvé.
+                            description: Ressource non trouvée.
                         '500':
                             description: Erreur serveur.
             /api/weather:
@@ -267,7 +279,7 @@ nelmio_api_doc:
                         '200':
                             description: Données météo récupérées avec succès.
                         '404':
-                            description: Données météo non trouvées ou code postal non trouvé.
+                            description: Ressource non trouvée.
                         '500':
                             description: Erreur serveur.
             /api/weather-full:
@@ -277,7 +289,7 @@ nelmio_api_doc:
                         '200':
                             description: Données météo récupérées avec succès.
                         '404':
-                            description: Données météo non trouvées ou code postal non trouvé.
+                            description: Ressource non trouvée.
                         '500':
                             description: Erreur serveur.
         components:
@@ -298,6 +310,10 @@ nelmio_api_doc:
                             type: string
                             default: password
             responses:
+                BadRequest:
+                    description: >
+                        La requête est mal formée ou contient des paramètres invalides
+                        (JSON mal formé, attributs non autorisés, paramètres incorrects).
                 Unauthorized:
                     description: Authentification requise (jeton manquant, invalide ou expiré).
                     content:

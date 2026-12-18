@@ -41,7 +41,6 @@ final class CreateUserController extends AbstractController
             ]
         );
     
-
        $passwordInput = $serializer->deserialize(
             $request->getContent(),
             PasswordInput::class,
