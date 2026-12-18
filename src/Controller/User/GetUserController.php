@@ -19,7 +19,7 @@ final class GetUserController extends AbstractController
         return new JsonResponse($jsonUsers, Response::HTTP_OK, [], true);
     }
 
-    #[Route('/api/user/{id}', name: 'app_user_detail', methods: ['GET'])]
+    #[Route('/api/user/{id<\d+>}', name: 'app_user_detail', methods: ['GET'])]
     public function getUserById(UserRepository $userRepository, int $id): JsonResponse
     {
         $user = $userRepository->find($id);

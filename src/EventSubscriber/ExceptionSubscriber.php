@@ -6,6 +6,8 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Symfony\Component\Serializer\Exception\ExtraAttributesException;
+use Symfony\Component\Serializer\Exception\NotEncodableValueException;
 
 class ExceptionSubscriber implements EventSubscriberInterface
 {
@@ -13,37 +15,41 @@ class ExceptionSubscriber implements EventSubscriberInterface
     {
         $exception = $event->getThrowable();
 
-        if ($exception instanceof HttpExceptionInterface) {
+        $status = match (true) {
+            $exception instanceof NotEncodableValueException => 400,
+            $exception instanceof ExtraAttributesException => 400, 
+            $exception instanceof HttpExceptionInterface => $exception->getStatusCode(),
+            default => 500,
+        };
 
-            $status = $exception->getStatusCode();
+        $message = match (true) {
+            $exception instanceof NotEncodableValueException =>
+                'Le JSON envoyé est mal formé.',
+            $exception instanceof ExtraAttributesException =>
+                'La requête contient des attributs non autorisés.',
+            $exception instanceof HttpExceptionInterface && $status === 404 =>
+                'Ressource non trouvée.',
+            default => 'Une erreur interne est survenue.',
+        };
+           
+        $message ??= match ($status) {
+            400 => $exception->getMessage(),
+            401 => 'Authentification requise.',
+            403 => 'Accès interdit, vous n\'avez pas les droits pour accéder à cette ressource.',
+            404 => 'Ressource non trouvée.',
+            405 => 'Méthode HTTP non autorisée.',
+            409 => 'Conflit avec une ressource existante.',
+            422 => 'Les données envoyées sont invalides.',
+            500 => 'Une erreur interne est survenue.',
+            default => 'Une erreur est survenue.'
+        };
 
-            $message = match ($status) {
-                400 => 'Requête invalide.',
-                401 => 'Authentification requise.',
-                403 => 'Accès interdit, vous n\'avez pas les droits pour accéder à cette ressource.',
-                404 => 'Ressource non trouvée.',
-                405 => 'Méthode HTTP non autorisée.',
-                409 => 'Conflit avec une ressource existante.',
-                422 => 'Les données envoyées sont invalides.',
-                500 => 'Une erreur interne est survenue.',
-                default => 'Une erreur est survenue.'
-            };
+        $data = [
+            'status' => $status,
+            'message' => $message
+        ];
 
-            $data = [
-                'status' => $status,
-                'message' => $message
-            ];
-
-            $event->setResponse(new JsonResponse($data));
-
-        } else {
-            $status = 500;
-
-            $event->setResponse(new JsonResponse([
-                'status' => $status,
-                'message' => 'Une erreur interne est survenue.',
-            ], $status));
-        }
+        $event->setResponse(new JsonResponse($data, $status));
     }
 
     public static function getSubscribedEvents(): array

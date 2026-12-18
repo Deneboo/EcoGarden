@@ -62,6 +62,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         message: 'Le code postal est obligatoire',
         groups: ['create', 'update']
     )]
+    #[Assert\Regex(
+        pattern: '/^\d{5}$/',
+        message: 'Le code postal doit contenir exactement 5 chiffres.',
+        groups: ['create', 'update']
+    )]
     #[PostCode(groups: ['create', 'update'])]
     private ?string $postCode = null;
 
