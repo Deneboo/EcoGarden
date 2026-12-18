@@ -35,6 +35,10 @@ nelmio_api_doc:
                     responses:
                         '200':
                             description: Liste des utilisateurs
+                        '401': 
+                            $ref: '#/components/responses/Unauthorized'
+                        '403':
+                            $ref: '#/components/responses/Forbidden'
                         '500':
                             description: Erreur serveur.
             /api/user/create:
@@ -83,6 +87,10 @@ nelmio_api_doc:
                             description: Détails de l’utilisateur.
                         '400':
                             $ref: '#/components/responses/BadRequest'
+                        '401': 
+                            $ref: '#/components/responses/Unauthorized'
+                        '403':
+                            $ref: '#/components/responses/Forbidden'
                         '404':
                             description: Ressource non trouvée.
                         '500':
@@ -146,6 +154,10 @@ nelmio_api_doc:
                             description: Utilisateur supprimé.
                         '400':
                             $ref: '#/components/responses/BadRequest'
+                        '401': 
+                            $ref: '#/components/responses/Unauthorized'
+                        '403':
+                            $ref: '#/components/responses/Forbidden'
                         '404':
                             description: Ressource non trouvée.
                         '500':
@@ -165,6 +177,10 @@ nelmio_api_doc:
                             description: Liste des conseils pour le mois spécifié.
                         '400':
                             description: Mois invalide.
+                        '401': 
+                            $ref: '#/components/responses/Unauthorized'
+                        '403':
+                            $ref: '#/components/responses/Forbidden'
                         '500':
                             description: Erreur serveur.
             /api/advice:
@@ -195,6 +211,10 @@ nelmio_api_doc:
                             description: Liste des conseils.
                         '400':
                             description: Format du mois invalide ou mois hors limites.
+                        '401': 
+                            $ref: '#/components/responses/Unauthorized'
+                        '403':
+                            $ref: '#/components/responses/Forbidden'
                         '500':
                             description: Erreur serveur.
                 post:
@@ -223,7 +243,7 @@ nelmio_api_doc:
                         '400':
                             $ref: '#/components/responses/BadRequest'
                         '401':
-                           description: Authentification requise (jeton manquant, invalide ou expiré).
+                           description: '#/components/responses/Unauthorized'
                         '403':
                             $ref: '#/components/responses/Forbidden'
                         '422':
@@ -270,6 +290,10 @@ nelmio_api_doc:
                             description: Conseil supprimé.
                         '400':
                             $ref: '#/components/responses/BadRequest'
+                        '401': 
+                            $ref: '#/components/responses/Unauthorized'
+                        '403':
+                            $ref: '#/components/responses/Forbidden'
                         '404':
                             description: Ressource non trouvée.
                         '500':
@@ -280,6 +304,10 @@ nelmio_api_doc:
                     responses:
                         '200':
                             description: Données météo récupérées avec succès.
+                        '401': 
+                            $ref: '#/components/responses/Unauthorized'
+                        '403':
+                            $ref: '#/components/responses/Forbidden'
                         '404':
                             description: Ressource non trouvée.
                         '500':
@@ -290,6 +318,26 @@ nelmio_api_doc:
                     responses:
                         '200':
                             description: Données météo récupérées avec succès.
+                        '401': 
+                            $ref: '#/components/responses/Unauthorized'
+                        '403':
+                            $ref: '#/components/responses/Forbidden'
+                        '404':
+                            description: Ressource non trouvée.
+                        '500':
+                            description: Erreur serveur.
+            /api/weather/{city}:
+                get:
+                    summary: Récupération des données météo pour un code postal dpour une ville passée en paramètre.
+                    responses:
+                        '200':
+                            description: Données météo récupérées avec succès.
+                        '400':
+                            $ref: '#/components/responses/BadRequest'
+                        '401': 
+                            $ref: '#/components/responses/Unauthorized'
+                        '403':
+                            $ref: '#/components/responses/Forbidden'
                         '404':
                             description: Ressource non trouvée.
                         '500':
