@@ -82,9 +82,7 @@ nelmio_api_doc:
                         '200':
                             description: Détails de l’utilisateur.
                         '400':
-                            description: >
-                                La requête contient des paramètres ou des en-têtes invalides,
-                                ou ne respecte pas le format attendu.
+                            description: '#/components/responses/BadRequest'
                         '404':
                             description: Ressource non trouvée.
                         '500':
