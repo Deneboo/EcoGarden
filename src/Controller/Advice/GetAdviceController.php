@@ -39,14 +39,13 @@ final class GetAdviceController extends AbstractController
     #[Route('/api/advice/month/{month}', methods: ['GET'])]
     public function getByMonth(string $month,AdviceRepository $repository): JsonResponse 
     {
-        if ($month != 'current') {
-            if (strlen($month) > 2 || !ctype_digit($month)) {
-                return new JsonResponse(['erreur' => 'Mauvais format pour le mois. le mois doit être un nombre à deux chiffres entre 1 et 12.'], Response::HTTP_BAD_REQUEST);
-            } else if ((int)$month < 1 || (int)$month > 12) {
-                return new JsonResponse(['erreur' => 'Mois invalide. le mois doit être un nombre entre 1 et 12.'], Response::HTTP_BAD_REQUEST);
-            }
-        } else {
-            $month = date('m');
+        if ($month === 'current') {
+            $month = date('n'); // 1 à 12, sans zéro initial
+        } elseif (!preg_match('/^(?:[1-9]|1[0-2])$/', $month)) {
+            return new JsonResponse(
+                ['erreur' => 'Le mois doit être un entier compris entre 1 et 12, sans zéro initial.'],
+                Response::HTTP_BAD_REQUEST
+            );
         }
 
         $advices = $repository->findByMonth($month);
